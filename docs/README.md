@@ -1,7 +1,7 @@
 # yt-warper — Documentation
 
 **Project:** Personal, fully local YouTube Wrapped for Android.
-**Status:** Documentation approved by the user on 2026-12-07 ("could we start building the project"). **Phase 0 (foundations) in progress.** Later phases still require their own go-ahead.
+**Status:** Documentation approved by the user on 2026-12-07 ("could we start building the project"). **Phase 0 complete; Phase 1 (import and data) implemented, pending the real-export smoke test.** Later phases still require their own go-ahead.
 **Documentation date:** 2026-12-07 (all "checked" dates below refer to this date unless stated otherwise).
 
 ## 1. Summary
@@ -36,6 +36,7 @@ Hard constraints (see [DECISIONS.md](DECISIONS.md) ADR-001, ADR-002):
 | — | [GLOSSARY.md](GLOSSARY.md) | Terms used consistently across documents |
 | — | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) | Toolchain and repository structure |
 | — | [DEPENDENCIES.md](DEPENDENCIES.md) | Reviewed dependencies: versions, licenses, permissions, networking |
+| — | [BENCHMARKS.md](BENCHMARKS.md) | Measured import and query performance |
 | — | [CLAUDE_MD_PROPOSAL.md](CLAUDE_MD_PROPOSAL.md) | Proposed root `CLAUDE.md` |
 | — | [CLAUDE_SKILLS_PROPOSAL.md](CLAUDE_SKILLS_PROPOSAL.md) | Proposed project-local Claude Code skills and Flutter tooling |
 

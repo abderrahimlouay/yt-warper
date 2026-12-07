@@ -34,7 +34,8 @@ Viewing history can reveal health, religion, politics, sexuality, and other sens
 ## 4. Local storage
 
 - Database: `databases/yt_warper.db` (+ `-wal`, `-shm`) in app-internal storage.
-- Models: `files/models/`. Temporary import data goes to `cache/import/` and is deleted after import.
+- Models: `files/models/`. Temporary import data goes to `cache/import/` and is deleted after every import or cancel (ADR-015). A CSV export is written to `cache/export/` and deleted after the user saves it.
+- Implemented database path (Phase 1): `app_flutter/yt_warper.sqlite` in app-internal storage (the `drift_flutter` default).
 - No writes to shared storage except user-initiated exports via `ACTION_CREATE_DOCUMENT`.
 - **Encryption (ADR-012):** the MVP relies on Android file-based encryption plus the app sandbox. SQLCipher (`sqlcipher_flutter_libs`, status unverified) is deferred. Its trade-offs: key storage via Android Keystore adds complexity, a performance cost, and a larger APK. Its protection over FBE is limited to scenarios where the attacker obtains files without the device's unlocked state, such as some backup or root extraction paths, which backup exclusion already addresses. Revisit if an app-lock feature is added.
 

@@ -46,6 +46,7 @@ Status values: **Accepted**, **Proposed**, **Open**. All ADRs that were Proposed
 ### ADR-007 — Event/video separation and deterministic event keys
 - **Decision:** Separate `watch_events` and `videos`. `event_key = sha256(product|time_ms|video_key|normalized_title)` with `ON CONFLICT DO NOTHING`. Fallback video identity for missing IDs is described in TAKEOUT_IMPORT_SPEC §7.
 - **Consequences:** Imports are idempotent and order-independent. There is an edge case of merged same-millisecond duplicates.
+- **Implementation note (Phase 1):** the key omits the title when a video ID exists (`v1|product|ms|yt:id`), because titles can change between exports. Details in TAKEOUT_IMPORT_SPEC §12.
 - **Status:** Accepted.
 
 ### ADR-008 — Tiered classification
@@ -81,3 +82,10 @@ Status values: **Accepted**, **Proposed**, **Open**. All ADRs that were Proposed
 ### ADR-014 — Ads excluded and YouTube Music separated by default
 - **Decision:** Ad records are stored but excluded from all metrics by default. YouTube Music is excluded from default metrics but can be toggled on (OPEN_QUESTIONS Q3).
 - **Status:** Accepted.
+
+### ADR-015 — Zip entries are extracted to app-private cache under fixed names
+- **Context:** Takeout delivers a `.zip`. Dart needs a file it can stream, and Android gives a `content://` stream.
+- **Options:** (a) a Dart zip library reading the whole archive into memory; (b) copy the picked document to cache and stream-extract only matching JSON entries on the Kotlin side; (c) require users to unzip manually.
+- **Decision:** (b). Only `.json` entries whose first bytes look like an activity array are written, as `cache/import/<n>.json`. Entry names are never used as paths, and extraction is capped at 20,000 entries and 2 GB. The cache is cleared after each import.
+- **Consequences:** Temporary disk use up to the size of the history JSON, inside the app sandbox and excluded from backup. No extra Dart dependency. Zip-slip is impossible by construction.
+- **Status:** Accepted (implemented in Phase 1).

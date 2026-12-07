@@ -46,6 +46,16 @@ DoD: an empty app builds as a release APK; CI shows the manifest check and socke
 
 DoD: all TAKEOUT_IMPORT_SPEC tests and TESTING_STRATEGY §2–3, §5 and §9 pass; 100k import is measured against NFR-3; a real-export smoke test (user-run, locally) succeeds.
 
+**Status (2026-12-07):**
+- [x] Drift schema v1, batched idempotent import, delete import, delete all data, CSV export
+- [x] Android picker with JSON and zip support (safe extraction to private cache), streaming parser in a background isolate, preview, cancel and resume
+- [x] History (search, product and ad filters, day groups, paging), video detail with "Open in YouTube" via intent, Overview library counts, Settings → Your data
+- [x] 54 tests (parser, URL and ID extraction, keys, idempotency, overlap and order independence, delete import, live-stream refresh, controller flow, CSV escaping) plus host benchmarks
+- [x] On-device: 100k synthetic records imported in ~21 s on the Pixel 6a (NFR-3: < 60 s); idempotent re-import confirmed; still no `inet` group
+- [ ] Real-export smoke test (needs your Takeout; Q1)
+- [ ] Migration test scaffolding: arrives with the first migration (v2, Phase 2); `drift_dev schema dump` of v1 to be committed then
+- [ ] Effective-classification views: moved to Phase 2 with the classification tables
+
 ## Phase 2 — Analytics, rules tagging, Wrapped (MVP)
 - Analytics engine with all ANALYTICS_SPEC metrics; Overview; Interests.
 - Seed taxonomy v1, rules lexicon, channel propagation, correction UI, tag and topic management.

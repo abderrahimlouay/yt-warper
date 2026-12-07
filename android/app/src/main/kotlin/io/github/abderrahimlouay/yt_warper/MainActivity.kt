@@ -1,22 +1,162 @@
 package io.github.abderrahimlouay.yt_warper
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
+    private val io = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private var pendingPick: MethodChannel.Result? = null
+    private var pendingExport: Pair<MethodChannel.Result, File>? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PRIVACY_CHANNEL)
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "getPrivacyStatus" -> result.success(privacyStatus())
-                    else -> result.notImplemented()
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, PRIVACY_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getPrivacyStatus" -> result.success(privacyStatus())
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(messenger, FILES_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "pickTakeout" -> pickTakeout(result)
+                "clearImportCache" -> {
+                    io.execute {
+                        TakeoutFiles.clear(this)
+                        main.post { result.success(null) }
+                    }
+                }
+                "exportFile" -> exportFile(
+                    call.argument<String>("path"),
+                    call.argument<String>("suggestedName"),
+                    call.argument<String>("mimeType"),
+                    result,
+                )
+                "openYouTubeVideo" -> result.success(openYouTubeVideo(call.argument<String>("videoId")))
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun pickTakeout(result: MethodChannel.Result) {
+        if (pendingPick != null) {
+            result.error("busy", "A file is already being picked", null)
+            return
+        }
+        pendingPick = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(
+                Intent.EXTRA_MIME_TYPES,
+                arrayOf(
+                    "application/json",
+                    "application/zip",
+                    "application/x-zip-compressed",
+                    "application/octet-stream",
+                    "text/plain",
+                    "text/html",
+                ),
+            )
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQUEST_PICK)
+    }
+
+    private fun exportFile(
+        path: String?,
+        suggestedName: String?,
+        mimeType: String?,
+        result: MethodChannel.Result,
+    ) {
+        val source = path?.let { File(it) }
+        // Only files inside this app's private storage may be exported.
+        val allowed = source != null && source.isFile &&
+            (source.canonicalPath.startsWith(cacheDir.canonicalPath) ||
+                source.canonicalPath.startsWith(filesDir.canonicalPath))
+        if (!allowed || pendingExport != null) {
+            result.error("invalid", "Nothing to export", null)
+            return
+        }
+        pendingExport = result to source!!
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = mimeType ?: "text/csv"
+            putExtra(Intent.EXTRA_TITLE, suggestedName ?: "yt-warper-export.csv")
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQUEST_EXPORT)
+    }
+
+    private fun openYouTubeVideo(videoId: String?): Boolean {
+        if (videoId == null || !VIDEO_ID.matches(videoId)) return false
+        return try {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$videoId")),
+            )
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
+    }
+
+    @Deprecated("Uses the platform result API; FlutterActivity is not a ComponentActivity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            REQUEST_PICK -> {
+                val result = pendingPick ?: return
+                pendingPick = null
+                val uri = data?.data
+                if (resultCode != Activity.RESULT_OK || uri == null) {
+                    result.success(null)
+                    return
+                }
+                io.execute {
+                    try {
+                        val info = TakeoutFiles.importToCache(this, uri)
+                        main.post { result.success(info) }
+                    } catch (e: TakeoutFiles.Rejected) {
+                        main.post { result.error(e.code, e.message, null) }
+                    } catch (e: SecurityException) {
+                        main.post { result.error("read_failed", "Access to the file was denied", null) }
+                    }
                 }
             }
+            REQUEST_EXPORT -> {
+                val (result, source) = pendingExport ?: return
+                pendingExport = null
+                val uri = data?.data
+                if (resultCode != Activity.RESULT_OK || uri == null) {
+                    result.success(false)
+                    return
+                }
+                io.execute {
+                    try {
+                        TakeoutFiles.writeToDocument(this, source, uri)
+                        main.post { result.success(true) }
+                    } catch (e: Exception) {
+                        main.post { result.error("write_failed", "The file could not be written", null) }
+                    } finally {
+                        source.delete()
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -44,5 +184,9 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val PRIVACY_CHANNEL = "yt_warper/privacy"
+        const val FILES_CHANNEL = "yt_warper/files"
+        const val REQUEST_PICK = 4101
+        const val REQUEST_EXPORT = 4102
+        val VIDEO_ID = Regex("^[A-Za-z0-9_-]{11}$")
     }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/privacy_status_source.dart';
 import '../domain/privacy_status.dart';
+import 'data_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -15,6 +16,8 @@ class SettingsScreen extends StatelessWidget {
         children: const [
           _SectionHeader('Privacy'),
           _PrivacySection(),
+          _SectionHeader('Your data'),
+          DataSection(),
           _SectionHeader('About'),
           ListTile(
             leading: Icon(Icons.info_outline),

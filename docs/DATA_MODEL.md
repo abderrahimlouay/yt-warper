@@ -166,3 +166,17 @@ All analytics query these views, never raw `classifications`.
 - Delete import: removes events whose only source is that import; orphan videos/channels without events are removed. Corrections on orphaned videos are deleted too (after a warning listing the count), to avoid hidden retention.
 - Full reset: close DB, delete DB file, WAL/SHM files, `models/`, caches, and shared-preferences; verified by a test.
 - `VACUUM` after large deletions.
+
+## 8. Implementation status (schema v1, Phase 1, 2026-12-07)
+
+Implemented in `lib/core/database/app_database.dart` (Drift, `schemaVersion = 1`): `imports`, `channels`, `videos`, `video_titles`, `watch_events`, `event_import_sources`. Classification, taxonomy, correction, embedding, model and job tables arrive in **schema v2 (Phase 2)** through the first tested migration.
+
+Differences from §3:
+- `imports`: has `source_kind`, `title_prefix`, `records_total`, `events_new`, `events_existing`, `skipped`. There is no `source_sha256` (see TAKEOUT_IMPORT_SPEC §12) and no `diagnostics_json` yet.
+- `videos`: adds `last_seen_at`, the time of the most recent event, which decides `current_title`. There is no `content_hash` yet; it arrives with classification in v2.
+- `watch_events.first_import_id` is nullable with `ON DELETE SET NULL`, so deleting the first import of a shared event keeps the event.
+- Weak (`t:`) video identities are not created yet; see TAKEOUT_IMPORT_SPEC §12.
+- `PRAGMA foreign_keys = ON` at open.
+- Location: `drift_flutter`'s default, the app-private `app_flutter/yt_warper.sqlite` under `/data/data/<package>/`. It is not in shared storage, and backup is excluded.
+- Full reset deletes all rows and runs `VACUUM`. It does not delete the file. `pm clear` or uninstalling removes the file.
+- Batched writes use raw SQL upserts for speed, then call `markTablesUpdated` so live queries refresh. This was found missing during on-device testing; a regression test now covers it.

@@ -1,0 +1,4 @@
+tags:
+  # Slow benchmarks; run with `flutter test --tags perf --run-skipped`.
+  perf:
+    skip: "Benchmark; run with --tags perf --run-skipped"

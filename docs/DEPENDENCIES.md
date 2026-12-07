@@ -14,6 +14,13 @@ Checked: 2026-12-07.
 | ↳ `riverpod` | 3.5.0 | MIT | transitive | None | None found | |
 | ↳ `state_notifier` | 1.0.0 | MIT | transitive (Riverpod author) | None | None found | |
 | ↳ `cupertino_ui` | 1.1.7 | BSD-3-Clause (Flutter Authors) | transitive via `material_ui` | None | None found | |
+| `drift` | 2.35.4 | MIT | Active (Simon Binder) | None (pure Dart) | `remote.dart` is a transport-agnostic isolate protocol; no sockets or HTTP | Database (ADR-004), added Phase 1 |
+| `drift_flutter` | 0.3.1 | MIT | Same author | None | None found | Opens the DB in a background isolate at the app documents dir |
+| ↳ `sqlite3` | 3.9.3 | MIT; SQLite itself is public domain | Same author | None | None in Dart code. **Build-time only:** its build hook downloads prebuilt SQLite binaries from the package's GitHub releases and checks them against SHA-256 hashes shipped in the package. The running app makes no request. SQLCipher and SQLite3MultipleCiphers are selectable via hook options (relevant to ADR-012) | |
+| ↳ `sqlite3_flutter_libs` | 0.6.0+eol | MIT | Empty shim, "no longer does anything" after sqlite3 v3 | None | None | Pulled in by `drift_flutter` |
+| `path_provider` (+ `_android` 2.3.1) | 2.1.6 | BSD-3-Clause (Flutter Authors) | Official | None (INTERNET appears only in its example app, which is not merged) | None found | Temporary directory for CSV export |
+| `crypto` | 3.0.8 | BSD-3-Clause (Dart authors) | Official | None | None | SHA-256 event keys |
+| `path` | 1.9.1 | BSD-3-Clause (Dart authors) | Official | None | None | |
 
 ## Development only
 
@@ -21,6 +28,8 @@ Checked: 2026-12-07.
 |---|---|---|---|
 | `flutter_test` | SDK | BSD-3-Clause | |
 | `flutter_lints` | 6.0.0 | BSD-3-Clause | Base lint set; strict options in `analysis_options.yaml` |
+| `drift_dev` | 2.35.3 | MIT | Code generation for Drift (`dart run build_runner build`) |
+| `build_runner` | 2.17.1 | BSD-3-Clause (Dart authors) | Runs code generators |
 
 ## Removed from the template
 
@@ -30,7 +39,6 @@ Checked: 2026-12-07.
 
 | Package | Phase | Status |
 |---|---|---|
-| `drift` 2.35.4 (MIT), plus its SQLite bundling | 1 | Verified on pub.dev; native bundling mechanism unresolved |
 | `fl_chart` 1.2.0 | 2 | License unverified |
 | `go_router` | later | Unverified. The Phase 0 shell uses the built-in `Navigator` and `NavigationBar` instead |
 | `dynamic_color` | 2 | Unverified |
