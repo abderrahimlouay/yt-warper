@@ -7,6 +7,7 @@ Only questions that block or materially affect implementation are listed. Each h
 ### Q1 — Confirm the real Takeout watch-history structure
 The record shape is community-observed (TAKEOUT_IMPORT_SPEC §2). Official docs give field names but not optionality, the YouTube `subtitles` shape, or file paths.
 - **Ask:** Can you request (or use an existing) Takeout export of YouTube history in **JSON** and run a local, content-free structure summary? The summary would list field names, value types, URL host/path patterns, and the time format, with no titles, channels, or IDs. The script would be provided for review before you run it, and its output would contain no personal data.
+- **Tool (written 2026-12-07):** `tool/takeout_structure/takeout_structure.py` uses only the Python standard library and makes no network calls. It accepts `watch-history.json` or the Takeout `.zip`. It was tested on a synthetic export with marker strings and leaked none of them. This is a development analysis tool, not application code.
 - **Default if not answered:** implement against the community-observed shape with a maximally tolerant parser, and treat a real-export smoke test as a Phase 1 DoD item.
 - **Trade-off:** without confirmation there is a risk of parser bugs on localized or variant exports.
 
