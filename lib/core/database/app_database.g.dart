@@ -6466,6 +6466,1345 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   }
 }
 
+class $LocalModelsTable extends LocalModels
+    with TableInfo<$LocalModelsTable, LocalModelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalModelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _runtimeMeta = const VerificationMeta(
+    'runtime',
+  );
+  @override
+  late final GeneratedColumn<String> runtime = GeneratedColumn<String>(
+    'runtime',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recognizedAsMeta = const VerificationMeta(
+    'recognizedAs',
+  );
+  @override
+  late final GeneratedColumn<String> recognizedAs = GeneratedColumn<String>(
+    'recognized_as',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseMeta = const VerificationMeta(
+    'license',
+  );
+  @override
+  late final GeneratedColumn<String> license = GeneratedColumn<String>(
+    'license',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseAcknowledgedMeta =
+      const VerificationMeta('licenseAcknowledged');
+  @override
+  late final GeneratedColumn<bool> licenseAcknowledged = GeneratedColumn<bool>(
+    'license_acknowledged',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("license_acknowledged" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _outputDimsMeta = const VerificationMeta(
+    'outputDims',
+  );
+  @override
+  late final GeneratedColumn<int> outputDims = GeneratedColumn<int>(
+    'output_dims',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(256),
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _loadMsMeta = const VerificationMeta('loadMs');
+  @override
+  late final GeneratedColumn<int> loadMs = GeneratedColumn<int>(
+    'load_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta(
+    'importedAt',
+  );
+  @override
+  late final GeneratedColumn<int> importedAt = GeneratedColumn<int>(
+    'imported_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    runtime,
+    displayName,
+    filePath,
+    sizeBytes,
+    sha256,
+    recognizedAs,
+    license,
+    licenseAcknowledged,
+    status,
+    enabled,
+    outputDims,
+    lastError,
+    loadMs,
+    importedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_models';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalModelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('runtime')) {
+      context.handle(
+        _runtimeMeta,
+        runtime.isAcceptableOrUnknown(data['runtime']!, _runtimeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_runtimeMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeBytesMeta);
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_sha256Meta);
+    }
+    if (data.containsKey('recognized_as')) {
+      context.handle(
+        _recognizedAsMeta,
+        recognizedAs.isAcceptableOrUnknown(
+          data['recognized_as']!,
+          _recognizedAsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('license')) {
+      context.handle(
+        _licenseMeta,
+        license.isAcceptableOrUnknown(data['license']!, _licenseMeta),
+      );
+    }
+    if (data.containsKey('license_acknowledged')) {
+      context.handle(
+        _licenseAcknowledgedMeta,
+        licenseAcknowledged.isAcceptableOrUnknown(
+          data['license_acknowledged']!,
+          _licenseAcknowledgedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('output_dims')) {
+      context.handle(
+        _outputDimsMeta,
+        outputDims.isAcceptableOrUnknown(data['output_dims']!, _outputDimsMeta),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    if (data.containsKey('load_ms')) {
+      context.handle(
+        _loadMsMeta,
+        loadMs.isAcceptableOrUnknown(data['load_ms']!, _loadMsMeta),
+      );
+    }
+    if (data.containsKey('imported_at')) {
+      context.handle(
+        _importedAtMeta,
+        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_importedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalModelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalModelRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      runtime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}runtime'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+      recognizedAs: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recognized_as'],
+      ),
+      license: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license'],
+      ),
+      licenseAcknowledged: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}license_acknowledged'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      outputDims: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}output_dims'],
+      )!,
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+      loadMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}load_ms'],
+      ),
+      importedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}imported_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalModelsTable createAlias(String alias) {
+    return $LocalModelsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
+  final int id;
+
+  /// embedding (an LLM kind arrives in Phase 4)
+  final String kind;
+
+  /// litert-lm
+  final String runtime;
+  final String displayName;
+
+  /// App-private path under files/models/.
+  final String filePath;
+  final int sizeBytes;
+  final String sha256;
+
+  /// Key of a known model whose published checksum matched, or null.
+  final String? recognizedAs;
+  final String? license;
+  final bool licenseAcknowledged;
+
+  /// imported / testing / compatible / incompatible
+  final String status;
+  final bool enabled;
+  final int outputDims;
+  final String? lastError;
+  final int? loadMs;
+  final int importedAt;
+  const LocalModelRow({
+    required this.id,
+    required this.kind,
+    required this.runtime,
+    required this.displayName,
+    required this.filePath,
+    required this.sizeBytes,
+    required this.sha256,
+    this.recognizedAs,
+    this.license,
+    required this.licenseAcknowledged,
+    required this.status,
+    required this.enabled,
+    required this.outputDims,
+    this.lastError,
+    this.loadMs,
+    required this.importedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['kind'] = Variable<String>(kind);
+    map['runtime'] = Variable<String>(runtime);
+    map['display_name'] = Variable<String>(displayName);
+    map['file_path'] = Variable<String>(filePath);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['sha256'] = Variable<String>(sha256);
+    if (!nullToAbsent || recognizedAs != null) {
+      map['recognized_as'] = Variable<String>(recognizedAs);
+    }
+    if (!nullToAbsent || license != null) {
+      map['license'] = Variable<String>(license);
+    }
+    map['license_acknowledged'] = Variable<bool>(licenseAcknowledged);
+    map['status'] = Variable<String>(status);
+    map['enabled'] = Variable<bool>(enabled);
+    map['output_dims'] = Variable<int>(outputDims);
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    if (!nullToAbsent || loadMs != null) {
+      map['load_ms'] = Variable<int>(loadMs);
+    }
+    map['imported_at'] = Variable<int>(importedAt);
+    return map;
+  }
+
+  LocalModelsCompanion toCompanion(bool nullToAbsent) {
+    return LocalModelsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      runtime: Value(runtime),
+      displayName: Value(displayName),
+      filePath: Value(filePath),
+      sizeBytes: Value(sizeBytes),
+      sha256: Value(sha256),
+      recognizedAs: recognizedAs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recognizedAs),
+      license: license == null && nullToAbsent
+          ? const Value.absent()
+          : Value(license),
+      licenseAcknowledged: Value(licenseAcknowledged),
+      status: Value(status),
+      enabled: Value(enabled),
+      outputDims: Value(outputDims),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+      loadMs: loadMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loadMs),
+      importedAt: Value(importedAt),
+    );
+  }
+
+  factory LocalModelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalModelRow(
+      id: serializer.fromJson<int>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      runtime: serializer.fromJson<String>(json['runtime']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+      recognizedAs: serializer.fromJson<String?>(json['recognizedAs']),
+      license: serializer.fromJson<String?>(json['license']),
+      licenseAcknowledged: serializer.fromJson<bool>(
+        json['licenseAcknowledged'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      outputDims: serializer.fromJson<int>(json['outputDims']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      loadMs: serializer.fromJson<int?>(json['loadMs']),
+      importedAt: serializer.fromJson<int>(json['importedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>(kind),
+      'runtime': serializer.toJson<String>(runtime),
+      'displayName': serializer.toJson<String>(displayName),
+      'filePath': serializer.toJson<String>(filePath),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'sha256': serializer.toJson<String>(sha256),
+      'recognizedAs': serializer.toJson<String?>(recognizedAs),
+      'license': serializer.toJson<String?>(license),
+      'licenseAcknowledged': serializer.toJson<bool>(licenseAcknowledged),
+      'status': serializer.toJson<String>(status),
+      'enabled': serializer.toJson<bool>(enabled),
+      'outputDims': serializer.toJson<int>(outputDims),
+      'lastError': serializer.toJson<String?>(lastError),
+      'loadMs': serializer.toJson<int?>(loadMs),
+      'importedAt': serializer.toJson<int>(importedAt),
+    };
+  }
+
+  LocalModelRow copyWith({
+    int? id,
+    String? kind,
+    String? runtime,
+    String? displayName,
+    String? filePath,
+    int? sizeBytes,
+    String? sha256,
+    Value<String?> recognizedAs = const Value.absent(),
+    Value<String?> license = const Value.absent(),
+    bool? licenseAcknowledged,
+    String? status,
+    bool? enabled,
+    int? outputDims,
+    Value<String?> lastError = const Value.absent(),
+    Value<int?> loadMs = const Value.absent(),
+    int? importedAt,
+  }) => LocalModelRow(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    runtime: runtime ?? this.runtime,
+    displayName: displayName ?? this.displayName,
+    filePath: filePath ?? this.filePath,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    sha256: sha256 ?? this.sha256,
+    recognizedAs: recognizedAs.present ? recognizedAs.value : this.recognizedAs,
+    license: license.present ? license.value : this.license,
+    licenseAcknowledged: licenseAcknowledged ?? this.licenseAcknowledged,
+    status: status ?? this.status,
+    enabled: enabled ?? this.enabled,
+    outputDims: outputDims ?? this.outputDims,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    loadMs: loadMs.present ? loadMs.value : this.loadMs,
+    importedAt: importedAt ?? this.importedAt,
+  );
+  LocalModelRow copyWithCompanion(LocalModelsCompanion data) {
+    return LocalModelRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      runtime: data.runtime.present ? data.runtime.value : this.runtime,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      recognizedAs: data.recognizedAs.present
+          ? data.recognizedAs.value
+          : this.recognizedAs,
+      license: data.license.present ? data.license.value : this.license,
+      licenseAcknowledged: data.licenseAcknowledged.present
+          ? data.licenseAcknowledged.value
+          : this.licenseAcknowledged,
+      status: data.status.present ? data.status.value : this.status,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      outputDims: data.outputDims.present
+          ? data.outputDims.value
+          : this.outputDims,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      loadMs: data.loadMs.present ? data.loadMs.value : this.loadMs,
+      importedAt: data.importedAt.present
+          ? data.importedAt.value
+          : this.importedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalModelRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('runtime: $runtime, ')
+          ..write('displayName: $displayName, ')
+          ..write('filePath: $filePath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('recognizedAs: $recognizedAs, ')
+          ..write('license: $license, ')
+          ..write('licenseAcknowledged: $licenseAcknowledged, ')
+          ..write('status: $status, ')
+          ..write('enabled: $enabled, ')
+          ..write('outputDims: $outputDims, ')
+          ..write('lastError: $lastError, ')
+          ..write('loadMs: $loadMs, ')
+          ..write('importedAt: $importedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    runtime,
+    displayName,
+    filePath,
+    sizeBytes,
+    sha256,
+    recognizedAs,
+    license,
+    licenseAcknowledged,
+    status,
+    enabled,
+    outputDims,
+    lastError,
+    loadMs,
+    importedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalModelRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.runtime == this.runtime &&
+          other.displayName == this.displayName &&
+          other.filePath == this.filePath &&
+          other.sizeBytes == this.sizeBytes &&
+          other.sha256 == this.sha256 &&
+          other.recognizedAs == this.recognizedAs &&
+          other.license == this.license &&
+          other.licenseAcknowledged == this.licenseAcknowledged &&
+          other.status == this.status &&
+          other.enabled == this.enabled &&
+          other.outputDims == this.outputDims &&
+          other.lastError == this.lastError &&
+          other.loadMs == this.loadMs &&
+          other.importedAt == this.importedAt);
+}
+
+class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
+  final Value<int> id;
+  final Value<String> kind;
+  final Value<String> runtime;
+  final Value<String> displayName;
+  final Value<String> filePath;
+  final Value<int> sizeBytes;
+  final Value<String> sha256;
+  final Value<String?> recognizedAs;
+  final Value<String?> license;
+  final Value<bool> licenseAcknowledged;
+  final Value<String> status;
+  final Value<bool> enabled;
+  final Value<int> outputDims;
+  final Value<String?> lastError;
+  final Value<int?> loadMs;
+  final Value<int> importedAt;
+  const LocalModelsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.runtime = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.recognizedAs = const Value.absent(),
+    this.license = const Value.absent(),
+    this.licenseAcknowledged = const Value.absent(),
+    this.status = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.outputDims = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.loadMs = const Value.absent(),
+    this.importedAt = const Value.absent(),
+  });
+  LocalModelsCompanion.insert({
+    this.id = const Value.absent(),
+    required String kind,
+    required String runtime,
+    required String displayName,
+    required String filePath,
+    required int sizeBytes,
+    required String sha256,
+    this.recognizedAs = const Value.absent(),
+    this.license = const Value.absent(),
+    this.licenseAcknowledged = const Value.absent(),
+    required String status,
+    this.enabled = const Value.absent(),
+    this.outputDims = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.loadMs = const Value.absent(),
+    required int importedAt,
+  }) : kind = Value(kind),
+       runtime = Value(runtime),
+       displayName = Value(displayName),
+       filePath = Value(filePath),
+       sizeBytes = Value(sizeBytes),
+       sha256 = Value(sha256),
+       status = Value(status),
+       importedAt = Value(importedAt);
+  static Insertable<LocalModelRow> custom({
+    Expression<int>? id,
+    Expression<String>? kind,
+    Expression<String>? runtime,
+    Expression<String>? displayName,
+    Expression<String>? filePath,
+    Expression<int>? sizeBytes,
+    Expression<String>? sha256,
+    Expression<String>? recognizedAs,
+    Expression<String>? license,
+    Expression<bool>? licenseAcknowledged,
+    Expression<String>? status,
+    Expression<bool>? enabled,
+    Expression<int>? outputDims,
+    Expression<String>? lastError,
+    Expression<int>? loadMs,
+    Expression<int>? importedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (runtime != null) 'runtime': runtime,
+      if (displayName != null) 'display_name': displayName,
+      if (filePath != null) 'file_path': filePath,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (sha256 != null) 'sha256': sha256,
+      if (recognizedAs != null) 'recognized_as': recognizedAs,
+      if (license != null) 'license': license,
+      if (licenseAcknowledged != null)
+        'license_acknowledged': licenseAcknowledged,
+      if (status != null) 'status': status,
+      if (enabled != null) 'enabled': enabled,
+      if (outputDims != null) 'output_dims': outputDims,
+      if (lastError != null) 'last_error': lastError,
+      if (loadMs != null) 'load_ms': loadMs,
+      if (importedAt != null) 'imported_at': importedAt,
+    });
+  }
+
+  LocalModelsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? kind,
+    Value<String>? runtime,
+    Value<String>? displayName,
+    Value<String>? filePath,
+    Value<int>? sizeBytes,
+    Value<String>? sha256,
+    Value<String?>? recognizedAs,
+    Value<String?>? license,
+    Value<bool>? licenseAcknowledged,
+    Value<String>? status,
+    Value<bool>? enabled,
+    Value<int>? outputDims,
+    Value<String?>? lastError,
+    Value<int?>? loadMs,
+    Value<int>? importedAt,
+  }) {
+    return LocalModelsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      runtime: runtime ?? this.runtime,
+      displayName: displayName ?? this.displayName,
+      filePath: filePath ?? this.filePath,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      sha256: sha256 ?? this.sha256,
+      recognizedAs: recognizedAs ?? this.recognizedAs,
+      license: license ?? this.license,
+      licenseAcknowledged: licenseAcknowledged ?? this.licenseAcknowledged,
+      status: status ?? this.status,
+      enabled: enabled ?? this.enabled,
+      outputDims: outputDims ?? this.outputDims,
+      lastError: lastError ?? this.lastError,
+      loadMs: loadMs ?? this.loadMs,
+      importedAt: importedAt ?? this.importedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (runtime.present) {
+      map['runtime'] = Variable<String>(runtime.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (recognizedAs.present) {
+      map['recognized_as'] = Variable<String>(recognizedAs.value);
+    }
+    if (license.present) {
+      map['license'] = Variable<String>(license.value);
+    }
+    if (licenseAcknowledged.present) {
+      map['license_acknowledged'] = Variable<bool>(licenseAcknowledged.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (outputDims.present) {
+      map['output_dims'] = Variable<int>(outputDims.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (loadMs.present) {
+      map['load_ms'] = Variable<int>(loadMs.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<int>(importedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalModelsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('runtime: $runtime, ')
+          ..write('displayName: $displayName, ')
+          ..write('filePath: $filePath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('recognizedAs: $recognizedAs, ')
+          ..write('license: $license, ')
+          ..write('licenseAcknowledged: $licenseAcknowledged, ')
+          ..write('status: $status, ')
+          ..write('enabled: $enabled, ')
+          ..write('outputDims: $outputDims, ')
+          ..write('lastError: $lastError, ')
+          ..write('loadMs: $loadMs, ')
+          ..write('importedAt: $importedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VideoEmbeddingsTable extends VideoEmbeddings
+    with TableInfo<$VideoEmbeddingsTable, VideoEmbeddingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VideoEmbeddingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _videoIdMeta = const VerificationMeta(
+    'videoId',
+  );
+  @override
+  late final GeneratedColumn<int> videoId = GeneratedColumn<int>(
+    'video_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES videos (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _modelIdMeta = const VerificationMeta(
+    'modelId',
+  );
+  @override
+  late final GeneratedColumn<int> modelId = GeneratedColumn<int>(
+    'model_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES local_models (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _inputHashMeta = const VerificationMeta(
+    'inputHash',
+  );
+  @override
+  late final GeneratedColumn<String> inputHash = GeneratedColumn<String>(
+    'input_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dimsMeta = const VerificationMeta('dims');
+  @override
+  late final GeneratedColumn<int> dims = GeneratedColumn<int>(
+    'dims',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vectorMeta = const VerificationMeta('vector');
+  @override
+  late final GeneratedColumn<Uint8List> vector = GeneratedColumn<Uint8List>(
+    'vector',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    videoId,
+    modelId,
+    inputHash,
+    dims,
+    vector,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'video_embeddings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VideoEmbeddingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('video_id')) {
+      context.handle(
+        _videoIdMeta,
+        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoIdMeta);
+    }
+    if (data.containsKey('model_id')) {
+      context.handle(
+        _modelIdMeta,
+        modelId.isAcceptableOrUnknown(data['model_id']!, _modelIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modelIdMeta);
+    }
+    if (data.containsKey('input_hash')) {
+      context.handle(
+        _inputHashMeta,
+        inputHash.isAcceptableOrUnknown(data['input_hash']!, _inputHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inputHashMeta);
+    }
+    if (data.containsKey('dims')) {
+      context.handle(
+        _dimsMeta,
+        dims.isAcceptableOrUnknown(data['dims']!, _dimsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dimsMeta);
+    }
+    if (data.containsKey('vector')) {
+      context.handle(
+        _vectorMeta,
+        vector.isAcceptableOrUnknown(data['vector']!, _vectorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vectorMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {videoId, modelId};
+  @override
+  VideoEmbeddingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VideoEmbeddingRow(
+      videoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}video_id'],
+      )!,
+      modelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}model_id'],
+      )!,
+      inputHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}input_hash'],
+      )!,
+      dims: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dims'],
+      )!,
+      vector: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}vector'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $VideoEmbeddingsTable createAlias(String alias) {
+    return $VideoEmbeddingsTable(attachedDatabase, alias);
+  }
+}
+
+class VideoEmbeddingRow extends DataClass
+    implements Insertable<VideoEmbeddingRow> {
+  final int videoId;
+  final int modelId;
+  final String inputHash;
+  final int dims;
+
+  /// float32 little-endian, L2-normalised.
+  final Uint8List vector;
+  final int createdAt;
+  const VideoEmbeddingRow({
+    required this.videoId,
+    required this.modelId,
+    required this.inputHash,
+    required this.dims,
+    required this.vector,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['video_id'] = Variable<int>(videoId);
+    map['model_id'] = Variable<int>(modelId);
+    map['input_hash'] = Variable<String>(inputHash);
+    map['dims'] = Variable<int>(dims);
+    map['vector'] = Variable<Uint8List>(vector);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  VideoEmbeddingsCompanion toCompanion(bool nullToAbsent) {
+    return VideoEmbeddingsCompanion(
+      videoId: Value(videoId),
+      modelId: Value(modelId),
+      inputHash: Value(inputHash),
+      dims: Value(dims),
+      vector: Value(vector),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory VideoEmbeddingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VideoEmbeddingRow(
+      videoId: serializer.fromJson<int>(json['videoId']),
+      modelId: serializer.fromJson<int>(json['modelId']),
+      inputHash: serializer.fromJson<String>(json['inputHash']),
+      dims: serializer.fromJson<int>(json['dims']),
+      vector: serializer.fromJson<Uint8List>(json['vector']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'videoId': serializer.toJson<int>(videoId),
+      'modelId': serializer.toJson<int>(modelId),
+      'inputHash': serializer.toJson<String>(inputHash),
+      'dims': serializer.toJson<int>(dims),
+      'vector': serializer.toJson<Uint8List>(vector),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  VideoEmbeddingRow copyWith({
+    int? videoId,
+    int? modelId,
+    String? inputHash,
+    int? dims,
+    Uint8List? vector,
+    int? createdAt,
+  }) => VideoEmbeddingRow(
+    videoId: videoId ?? this.videoId,
+    modelId: modelId ?? this.modelId,
+    inputHash: inputHash ?? this.inputHash,
+    dims: dims ?? this.dims,
+    vector: vector ?? this.vector,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  VideoEmbeddingRow copyWithCompanion(VideoEmbeddingsCompanion data) {
+    return VideoEmbeddingRow(
+      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      modelId: data.modelId.present ? data.modelId.value : this.modelId,
+      inputHash: data.inputHash.present ? data.inputHash.value : this.inputHash,
+      dims: data.dims.present ? data.dims.value : this.dims,
+      vector: data.vector.present ? data.vector.value : this.vector,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VideoEmbeddingRow(')
+          ..write('videoId: $videoId, ')
+          ..write('modelId: $modelId, ')
+          ..write('inputHash: $inputHash, ')
+          ..write('dims: $dims, ')
+          ..write('vector: $vector, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    videoId,
+    modelId,
+    inputHash,
+    dims,
+    $driftBlobEquality.hash(vector),
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VideoEmbeddingRow &&
+          other.videoId == this.videoId &&
+          other.modelId == this.modelId &&
+          other.inputHash == this.inputHash &&
+          other.dims == this.dims &&
+          $driftBlobEquality.equals(other.vector, this.vector) &&
+          other.createdAt == this.createdAt);
+}
+
+class VideoEmbeddingsCompanion extends UpdateCompanion<VideoEmbeddingRow> {
+  final Value<int> videoId;
+  final Value<int> modelId;
+  final Value<String> inputHash;
+  final Value<int> dims;
+  final Value<Uint8List> vector;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const VideoEmbeddingsCompanion({
+    this.videoId = const Value.absent(),
+    this.modelId = const Value.absent(),
+    this.inputHash = const Value.absent(),
+    this.dims = const Value.absent(),
+    this.vector = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VideoEmbeddingsCompanion.insert({
+    required int videoId,
+    required int modelId,
+    required String inputHash,
+    required int dims,
+    required Uint8List vector,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : videoId = Value(videoId),
+       modelId = Value(modelId),
+       inputHash = Value(inputHash),
+       dims = Value(dims),
+       vector = Value(vector),
+       createdAt = Value(createdAt);
+  static Insertable<VideoEmbeddingRow> custom({
+    Expression<int>? videoId,
+    Expression<int>? modelId,
+    Expression<String>? inputHash,
+    Expression<int>? dims,
+    Expression<Uint8List>? vector,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (videoId != null) 'video_id': videoId,
+      if (modelId != null) 'model_id': modelId,
+      if (inputHash != null) 'input_hash': inputHash,
+      if (dims != null) 'dims': dims,
+      if (vector != null) 'vector': vector,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VideoEmbeddingsCompanion copyWith({
+    Value<int>? videoId,
+    Value<int>? modelId,
+    Value<String>? inputHash,
+    Value<int>? dims,
+    Value<Uint8List>? vector,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return VideoEmbeddingsCompanion(
+      videoId: videoId ?? this.videoId,
+      modelId: modelId ?? this.modelId,
+      inputHash: inputHash ?? this.inputHash,
+      dims: dims ?? this.dims,
+      vector: vector ?? this.vector,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (videoId.present) {
+      map['video_id'] = Variable<int>(videoId.value);
+    }
+    if (modelId.present) {
+      map['model_id'] = Variable<int>(modelId.value);
+    }
+    if (inputHash.present) {
+      map['input_hash'] = Variable<String>(inputHash.value);
+    }
+    if (dims.present) {
+      map['dims'] = Variable<int>(dims.value);
+    }
+    if (vector.present) {
+      map['vector'] = Variable<Uint8List>(vector.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VideoEmbeddingsCompanion(')
+          ..write('videoId: $videoId, ')
+          ..write('modelId: $modelId, ')
+          ..write('inputHash: $inputHash, ')
+          ..write('dims: $dims, ')
+          ..write('vector: $vector, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6495,6 +7834,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $EventImportSourcesTable(this);
   late final $TagAliasesTable tagAliases = $TagAliasesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $LocalModelsTable localModels = $LocalModelsTable(this);
+  late final $VideoEmbeddingsTable videoEmbeddings = $VideoEmbeddingsTable(
+    this,
+  );
   late final Index idxEventsTime = Index(
     'idx_events_time',
     'CREATE INDEX idx_events_time ON watch_events (watched_at_utc)',
@@ -6533,6 +7876,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     eventImportSources,
     tagAliases,
     appSettings,
+    localModels,
+    videoEmbeddings,
     idxEventsTime,
     idxEventsVideoTime,
     idxEventsFilterTime,
@@ -6679,6 +8024,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('tag_aliases', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'videos',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('video_embeddings', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'local_models',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('video_embeddings', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -7239,6 +8598,26 @@ final class $$VideosTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$VideoEmbeddingsTable, List<VideoEmbeddingRow>>
+  _videoEmbeddingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.videoEmbeddings,
+    aliasName: 'videos__id__video_embeddings__video_id',
+  );
+
+  $$VideoEmbeddingsTableProcessedTableManager get videoEmbeddingsRefs {
+    final manager = $$VideoEmbeddingsTableTableManager(
+      $_db,
+      $_db.videoEmbeddings,
+    ).filter((f) => f.videoId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _videoEmbeddingsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$VideosTableFilterComposer
@@ -7424,6 +8803,31 @@ class $$VideosTableFilterComposer
           }) => $$WatchEventsTableFilterComposer(
             $db: $db,
             $table: $db.watchEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> videoEmbeddingsRefs(
+    Expression<bool> Function($$VideoEmbeddingsTableFilterComposer f) f,
+  ) {
+    final $$VideoEmbeddingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.videoEmbeddings,
+      getReferencedColumn: (t) => t.videoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoEmbeddingsTableFilterComposer(
+            $db: $db,
+            $table: $db.videoEmbeddings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7688,6 +9092,31 @@ class $$VideosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> videoEmbeddingsRefs<T extends Object>(
+    Expression<T> Function($$VideoEmbeddingsTableAnnotationComposer a) f,
+  ) {
+    final $$VideoEmbeddingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.videoEmbeddings,
+      getReferencedColumn: (t) => t.videoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoEmbeddingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.videoEmbeddings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$VideosTableTableManager
@@ -7710,6 +9139,7 @@ class $$VideosTableTableManager
             bool userVideoTagsRefs,
             bool videoTitlesRefs,
             bool watchEventsRefs,
+            bool videoEmbeddingsRefs,
           })
         > {
   $$VideosTableTableManager(_$AppDatabase db, $VideosTable table)
@@ -7779,6 +9209,7 @@ class $$VideosTableTableManager
                 userVideoTagsRefs = false,
                 videoTitlesRefs = false,
                 watchEventsRefs = false,
+                videoEmbeddingsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7788,6 +9219,7 @@ class $$VideosTableTableManager
                     if (userVideoTagsRefs) db.userVideoTags,
                     if (videoTitlesRefs) db.videoTitles,
                     if (watchEventsRefs) db.watchEvents,
+                    if (videoEmbeddingsRefs) db.videoEmbeddings,
                   ],
                   addJoins:
                       <
@@ -7921,6 +9353,26 @@ class $$VideosTableTableManager
                           referencedColumn: 'video_id',
                           typedResults: items,
                         ),
+                      if (videoEmbeddingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          VideoRow,
+                          $VideosTable,
+                          VideoEmbeddingRow,
+                          $VideoEmbeddingsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VideosTableReferences
+                              ._videoEmbeddingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VideosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).videoEmbeddingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'video_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7948,6 +9400,7 @@ typedef $$VideosTableProcessedTableManager =
         bool userVideoTagsRefs,
         bool videoTitlesRefs,
         bool watchEventsRefs,
+        bool videoEmbeddingsRefs,
       })
     >;
 typedef $$TopicsTableCreateCompanionBuilder = TopicsCompanion Function({
@@ -13518,6 +14971,954 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingRow,
       PrefetchHooks Function()
     >;
+typedef $$LocalModelsTableCreateCompanionBuilder =
+    LocalModelsCompanion Function({
+      Value<int> id,
+      required String kind,
+      required String runtime,
+      required String displayName,
+      required String filePath,
+      required int sizeBytes,
+      required String sha256,
+      Value<String?> recognizedAs,
+      Value<String?> license,
+      Value<bool> licenseAcknowledged,
+      required String status,
+      Value<bool> enabled,
+      Value<int> outputDims,
+      Value<String?> lastError,
+      Value<int?> loadMs,
+      required int importedAt,
+    });
+typedef $$LocalModelsTableUpdateCompanionBuilder =
+    LocalModelsCompanion Function({
+      Value<int> id,
+      Value<String> kind,
+      Value<String> runtime,
+      Value<String> displayName,
+      Value<String> filePath,
+      Value<int> sizeBytes,
+      Value<String> sha256,
+      Value<String?> recognizedAs,
+      Value<String?> license,
+      Value<bool> licenseAcknowledged,
+      Value<String> status,
+      Value<bool> enabled,
+      Value<int> outputDims,
+      Value<String?> lastError,
+      Value<int?> loadMs,
+      Value<int> importedAt,
+    });
+
+final class $$LocalModelsTableReferences
+    extends BaseReferences<_$AppDatabase, $LocalModelsTable, LocalModelRow> {
+  $$LocalModelsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$VideoEmbeddingsTable, List<VideoEmbeddingRow>>
+  _videoEmbeddingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.videoEmbeddings,
+    aliasName: 'local_models__id__video_embeddings__model_id',
+  );
+
+  $$VideoEmbeddingsTableProcessedTableManager get videoEmbeddingsRefs {
+    final manager = $$VideoEmbeddingsTableTableManager(
+      $_db,
+      $_db.videoEmbeddings,
+    ).filter((f) => f.modelId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _videoEmbeddingsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$LocalModelsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalModelsTable> {
+  $$LocalModelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get runtime => $composableBuilder(
+    column: $table.runtime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recognizedAs => $composableBuilder(
+    column: $table.recognizedAs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get licenseAcknowledged => $composableBuilder(
+    column: $table.licenseAcknowledged,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get outputDims => $composableBuilder(
+    column: $table.outputDims,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get loadMs => $composableBuilder(
+    column: $table.loadMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> videoEmbeddingsRefs(
+    Expression<bool> Function($$VideoEmbeddingsTableFilterComposer f) f,
+  ) {
+    final $$VideoEmbeddingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.videoEmbeddings,
+      getReferencedColumn: (t) => t.modelId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoEmbeddingsTableFilterComposer(
+            $db: $db,
+            $table: $db.videoEmbeddings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LocalModelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalModelsTable> {
+  $$LocalModelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get runtime => $composableBuilder(
+    column: $table.runtime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recognizedAs => $composableBuilder(
+    column: $table.recognizedAs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get licenseAcknowledged => $composableBuilder(
+    column: $table.licenseAcknowledged,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get outputDims => $composableBuilder(
+    column: $table.outputDims,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get loadMs => $composableBuilder(
+    column: $table.loadMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalModelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalModelsTable> {
+  $$LocalModelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get runtime =>
+      $composableBuilder(column: $table.runtime, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<String> get recognizedAs => $composableBuilder(
+    column: $table.recognizedAs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get license =>
+      $composableBuilder(column: $table.license, builder: (column) => column);
+
+  GeneratedColumn<bool> get licenseAcknowledged => $composableBuilder(
+    column: $table.licenseAcknowledged,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get outputDims => $composableBuilder(
+    column: $table.outputDims,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<int> get loadMs =>
+      $composableBuilder(column: $table.loadMs, builder: (column) => column);
+
+  GeneratedColumn<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => column,
+  );
+
+  Expression<T> videoEmbeddingsRefs<T extends Object>(
+    Expression<T> Function($$VideoEmbeddingsTableAnnotationComposer a) f,
+  ) {
+    final $$VideoEmbeddingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.videoEmbeddings,
+      getReferencedColumn: (t) => t.modelId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideoEmbeddingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.videoEmbeddings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LocalModelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalModelsTable,
+          LocalModelRow,
+          $$LocalModelsTableFilterComposer,
+          $$LocalModelsTableOrderingComposer,
+          $$LocalModelsTableAnnotationComposer,
+          $$LocalModelsTableCreateCompanionBuilder,
+          $$LocalModelsTableUpdateCompanionBuilder,
+          (LocalModelRow, $$LocalModelsTableReferences),
+          LocalModelRow,
+          PrefetchHooks Function({bool videoEmbeddingsRefs})
+        > {
+  $$LocalModelsTableTableManager(_$AppDatabase db, $LocalModelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalModelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalModelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalModelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> runtime = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<String?> recognizedAs = const Value.absent(),
+                Value<String?> license = const Value.absent(),
+                Value<bool> licenseAcknowledged = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int> outputDims = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<int?> loadMs = const Value.absent(),
+                Value<int> importedAt = const Value.absent(),
+              }) => LocalModelsCompanion(
+                id: id,
+                kind: kind,
+                runtime: runtime,
+                displayName: displayName,
+                filePath: filePath,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                recognizedAs: recognizedAs,
+                license: license,
+                licenseAcknowledged: licenseAcknowledged,
+                status: status,
+                enabled: enabled,
+                outputDims: outputDims,
+                lastError: lastError,
+                loadMs: loadMs,
+                importedAt: importedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String kind,
+                required String runtime,
+                required String displayName,
+                required String filePath,
+                required int sizeBytes,
+                required String sha256,
+                Value<String?> recognizedAs = const Value.absent(),
+                Value<String?> license = const Value.absent(),
+                Value<bool> licenseAcknowledged = const Value.absent(),
+                required String status,
+                Value<bool> enabled = const Value.absent(),
+                Value<int> outputDims = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<int?> loadMs = const Value.absent(),
+                required int importedAt,
+              }) => LocalModelsCompanion.insert(
+                id: id,
+                kind: kind,
+                runtime: runtime,
+                displayName: displayName,
+                filePath: filePath,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                recognizedAs: recognizedAs,
+                license: license,
+                licenseAcknowledged: licenseAcknowledged,
+                status: status,
+                enabled: enabled,
+                outputDims: outputDims,
+                lastError: lastError,
+                loadMs: loadMs,
+                importedAt: importedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalModelsTable, LocalModelRow>(table),
+                  $$LocalModelsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({videoEmbeddingsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (videoEmbeddingsRefs) db.videoEmbeddings,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (videoEmbeddingsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      LocalModelRow,
+                      $LocalModelsTable,
+                      VideoEmbeddingRow,
+                      $VideoEmbeddingsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$LocalModelsTableReferences
+                          ._videoEmbeddingsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$LocalModelsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).videoEmbeddingsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'model_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LocalModelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalModelsTable,
+      LocalModelRow,
+      $$LocalModelsTableFilterComposer,
+      $$LocalModelsTableOrderingComposer,
+      $$LocalModelsTableAnnotationComposer,
+      $$LocalModelsTableCreateCompanionBuilder,
+      $$LocalModelsTableUpdateCompanionBuilder,
+      (LocalModelRow, $$LocalModelsTableReferences),
+      LocalModelRow,
+      PrefetchHooks Function({bool videoEmbeddingsRefs})
+    >;
+typedef $$VideoEmbeddingsTableCreateCompanionBuilder =
+    VideoEmbeddingsCompanion Function({
+      required int videoId,
+      required int modelId,
+      required String inputHash,
+      required int dims,
+      required Uint8List vector,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$VideoEmbeddingsTableUpdateCompanionBuilder =
+    VideoEmbeddingsCompanion Function({
+      Value<int> videoId,
+      Value<int> modelId,
+      Value<String> inputHash,
+      Value<int> dims,
+      Value<Uint8List> vector,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$VideoEmbeddingsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $VideoEmbeddingsTable,
+          VideoEmbeddingRow
+        > {
+  $$VideoEmbeddingsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $VideosTable _videoIdTable(_$AppDatabase db) =>
+      db.videos.createAlias('video_embeddings__video_id__videos__id');
+
+  $$VideosTableProcessedTableManager get videoId {
+    final $_column = $_itemColumn<int>('video_id')!;
+
+    final manager = $$VideosTableTableManager(
+      $_db,
+      $_db.videos,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_videoIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LocalModelsTable _modelIdTable(_$AppDatabase db) => db.localModels
+      .createAlias('video_embeddings__model_id__local_models__id');
+
+  $$LocalModelsTableProcessedTableManager get modelId {
+    final $_column = $_itemColumn<int>('model_id')!;
+
+    final manager = $$LocalModelsTableTableManager(
+      $_db,
+      $_db.localModels,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_modelIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$VideoEmbeddingsTableFilterComposer
+    extends Composer<_$AppDatabase, $VideoEmbeddingsTable> {
+  $$VideoEmbeddingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get inputHash => $composableBuilder(
+    column: $table.inputHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dims => $composableBuilder(
+    column: $table.dims,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get vector => $composableBuilder(
+    column: $table.vector,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VideosTableFilterComposer get videoId {
+    final $$VideosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.videoId,
+      referencedTable: $db.videos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideosTableFilterComposer(
+            $db: $db,
+            $table: $db.videos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LocalModelsTableFilterComposer get modelId {
+    final $$LocalModelsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.modelId,
+      referencedTable: $db.localModels,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocalModelsTableFilterComposer(
+            $db: $db,
+            $table: $db.localModels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VideoEmbeddingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $VideoEmbeddingsTable> {
+  $$VideoEmbeddingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get inputHash => $composableBuilder(
+    column: $table.inputHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dims => $composableBuilder(
+    column: $table.dims,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get vector => $composableBuilder(
+    column: $table.vector,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VideosTableOrderingComposer get videoId {
+    final $$VideosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.videoId,
+      referencedTable: $db.videos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideosTableOrderingComposer(
+            $db: $db,
+            $table: $db.videos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LocalModelsTableOrderingComposer get modelId {
+    final $$LocalModelsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.modelId,
+      referencedTable: $db.localModels,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocalModelsTableOrderingComposer(
+            $db: $db,
+            $table: $db.localModels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VideoEmbeddingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VideoEmbeddingsTable> {
+  $$VideoEmbeddingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get inputHash =>
+      $composableBuilder(column: $table.inputHash, builder: (column) => column);
+
+  GeneratedColumn<int> get dims =>
+      $composableBuilder(column: $table.dims, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get vector =>
+      $composableBuilder(column: $table.vector, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$VideosTableAnnotationComposer get videoId {
+    final $$VideosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.videoId,
+      referencedTable: $db.videos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VideosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.videos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LocalModelsTableAnnotationComposer get modelId {
+    final $$LocalModelsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.modelId,
+      referencedTable: $db.localModels,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocalModelsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.localModels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VideoEmbeddingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VideoEmbeddingsTable,
+          VideoEmbeddingRow,
+          $$VideoEmbeddingsTableFilterComposer,
+          $$VideoEmbeddingsTableOrderingComposer,
+          $$VideoEmbeddingsTableAnnotationComposer,
+          $$VideoEmbeddingsTableCreateCompanionBuilder,
+          $$VideoEmbeddingsTableUpdateCompanionBuilder,
+          (VideoEmbeddingRow, $$VideoEmbeddingsTableReferences),
+          VideoEmbeddingRow,
+          PrefetchHooks Function({bool videoId, bool modelId})
+        > {
+  $$VideoEmbeddingsTableTableManager(
+    _$AppDatabase db,
+    $VideoEmbeddingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VideoEmbeddingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VideoEmbeddingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VideoEmbeddingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> videoId = const Value.absent(),
+                Value<int> modelId = const Value.absent(),
+                Value<String> inputHash = const Value.absent(),
+                Value<int> dims = const Value.absent(),
+                Value<Uint8List> vector = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VideoEmbeddingsCompanion(
+                videoId: videoId,
+                modelId: modelId,
+                inputHash: inputHash,
+                dims: dims,
+                vector: vector,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int videoId,
+                required int modelId,
+                required String inputHash,
+                required int dims,
+                required Uint8List vector,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => VideoEmbeddingsCompanion.insert(
+                videoId: videoId,
+                modelId: modelId,
+                inputHash: inputHash,
+                dims: dims,
+                vector: vector,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VideoEmbeddingsTable, VideoEmbeddingRow>(table),
+                  $$VideoEmbeddingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({videoId = false, modelId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (videoId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.videoId,
+                        referencedTable: $$VideoEmbeddingsTableReferences
+                            ._videoIdTable(db),
+                        referencedColumn: $$VideoEmbeddingsTableReferences
+                            ._videoIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (modelId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.modelId,
+                        referencedTable: $$VideoEmbeddingsTableReferences
+                            ._modelIdTable(db),
+                        referencedColumn: $$VideoEmbeddingsTableReferences
+                            ._modelIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VideoEmbeddingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VideoEmbeddingsTable,
+      VideoEmbeddingRow,
+      $$VideoEmbeddingsTableFilterComposer,
+      $$VideoEmbeddingsTableOrderingComposer,
+      $$VideoEmbeddingsTableAnnotationComposer,
+      $$VideoEmbeddingsTableCreateCompanionBuilder,
+      $$VideoEmbeddingsTableUpdateCompanionBuilder,
+      (VideoEmbeddingRow, $$VideoEmbeddingsTableReferences),
+      VideoEmbeddingRow,
+      PrefetchHooks Function({bool videoId, bool modelId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13551,4 +15952,8 @@ class $AppDatabaseManager {
       $$TagAliasesTableTableManager(_db, _db.tagAliases);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$LocalModelsTableTableManager get localModels =>
+      $$LocalModelsTableTableManager(_db, _db.localModels);
+  $$VideoEmbeddingsTableTableManager get videoEmbeddings =>
+      $$VideoEmbeddingsTableTableManager(_db, _db.videoEmbeddings);
 }

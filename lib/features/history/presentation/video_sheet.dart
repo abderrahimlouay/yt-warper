@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/formatting.dart';
+import '../../ai/application/ai_service.dart';
 import '../../classification/presentation/classification_editor.dart';
 import '../../import/data/takeout_files.dart';
 
@@ -129,6 +130,7 @@ class _Content extends ConsumerWidget {
             child: Text(formatDateTime(context, t)),
           ),
         ClassificationSection(videoId: detail.video.id),
+        _SimilarVideos(videoId: detail.video.id),
         if (olderTitles.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text('Earlier titles', style: theme.textTheme.titleSmall),
@@ -138,6 +140,45 @@ class _Content extends ConsumerWidget {
               child: Text(t),
             ),
         ],
+      ],
+    );
+  }
+}
+
+/// Nearest videos by on-device embeddings (only when a model is enabled).
+class _SimilarVideos extends ConsumerWidget {
+  const _SimilarVideos({required this.videoId});
+
+  final int videoId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final similar = ref.watch(similarVideosProvider(videoId)).value;
+    if (similar == null || similar.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(height: 32),
+        Text('Similar in your history', style: theme.textTheme.titleSmall),
+        for (final s in similar)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              s.title ?? 'Untitled video',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: s.channel == null ? null : Text(s.channel!),
+            onTap: () {
+              Navigator.of(context).pop();
+              showVideoSheet(context, videoId: s.videoId);
+            },
+          ),
+        Text(
+          'Found by the on-device model from titles and channel names.',
+          style: theme.textTheme.bodySmall,
+        ),
       ],
     );
   }

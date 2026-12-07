@@ -134,7 +134,7 @@ void main() {
           events.map((e) => e.toJson()),
         );
         expect((await newDb.select(newDb.eventImportSources).get()).length, 2);
-        // The new views work on migrated data.
+        // The views work on migrated data.
         final topics = await newDb
             .customSelect('SELECT * FROM effective_video_topics')
             .get();

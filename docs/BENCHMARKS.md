@@ -26,3 +26,7 @@ Host PC, `test/perf/analytics_perf_test.dart`. The first computation includes th
 In the app, the conversion runs once per data change in a background isolate, and each period's metrics are computed in a background isolate. On the Pixel 6a with ~101,000 synthetic events, the dashboard, Interests and Wrapped opened without visible delay. A precise on-device timing for NFR-4 is still to be measured with a real export.
 
 The release APK grew to 60.2 MB (all ABIs) with Phase 2.
+
+## APK size (Phase 3)
+
+Universal release APK: 112.8 MB. Per ABI (`--split-per-abi`): arm64-v8a 41.9 MB, armeabi-v7a 25.6 MB, x86_64 47.4 MB. Most of the growth is LiteRT-LM and LiteRT native libraries (arm64-v8a and x86_64 only).

@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
+import '../../ai/application/ai_service.dart';
 import '../data/classification_store.dart';
 import '../domain/rules_classifier.dart';
 
@@ -91,6 +93,10 @@ class ClassificationRunner extends Notifier<ClassificationStatus> {
       final result = await ClassificationService(ref.read(appDatabaseProvider))
           .runRules(force: force);
       state = ClassificationStatus(lastClassified: result.classified);
+      // Then the optional embedding tier, if a model is enabled.
+      unawaited(
+        ref.read(aiJobProvider.notifier).run().catchError((Object _) {}),
+      );
     } on Object {
       state = ClassificationStatus(lastClassified: state.lastClassified);
       rethrow;

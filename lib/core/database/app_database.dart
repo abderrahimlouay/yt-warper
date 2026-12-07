@@ -131,6 +131,8 @@ const String parserVersion = 'takeout-json/1';
     UserVideoTags,
     UserChannelRules,
     AppSettings,
+    LocalModels,
+    VideoEmbeddings,
   ],
   include: {'views.drift'},
 )
@@ -139,7 +141,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'yt_warper'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -159,6 +161,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createIndex(schema.idxClassVideoCurrent);
         await m.createView(schema.effectiveVideoTopics);
         await m.createView(schema.effectiveVideoTags);
+      },
+      from2To3: (m, schema) async {
+        // v3 adds on-device models and embeddings.
+        await m.createTable(schema.localModels);
+        await m.createTable(schema.videoEmbeddings);
       },
     ),
     beforeOpen: (details) async {
@@ -457,6 +464,7 @@ class AppDatabase extends _$AppDatabase {
   /// Removes every row and compacts the file (FR-9).
   Future<void> deleteAllData() async {
     await transaction(() async {
+      await delete(videoEmbeddings).go();
       await delete(classificationTags).go();
       await delete(classifications).go();
       await delete(userVideoTags).go();

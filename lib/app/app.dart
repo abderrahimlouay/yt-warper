@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/database/database_providers.dart';
+import '../features/ai/data/ai_store.dart';
 import '../features/analytics/application/analytics_providers.dart';
 import '../features/classification/application/classification_service.dart';
 import 'shell.dart';
@@ -23,6 +25,13 @@ class _YtWarperAppState extends ConsumerState<YtWarperApp> {
     super.initState();
     // Classify any videos imported or changed since the last run. Cheap when
     // nothing changed (results are cached by input hash).
+    // A model test interrupted by a crash marks that model incompatible.
+    unawaited(
+      ref
+          .read(appDatabaseProvider)
+          .markCrashedModelTests()
+          .catchError((Object _) {}),
+    );
     Future.microtask(
       () => unawaited(
         ref

@@ -257,3 +257,57 @@ class AppSettings extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+
+// ------------------------------------------------------------------ v3
+// On-device models and embeddings (docs/LOCAL_AI_EVALUATION.md §7).
+
+/// A user-imported model file. No credentials or remote references of any
+/// kind (ADR-010).
+@DataClassName('LocalModelRow')
+class LocalModels extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// embedding (an LLM kind arrives in Phase 4)
+  TextColumn get kind => text()();
+
+  /// litert-lm
+  TextColumn get runtime => text()();
+  TextColumn get displayName => text()();
+
+  /// App-private path under files/models/.
+  TextColumn get filePath => text()();
+  IntColumn get sizeBytes => integer()();
+  TextColumn get sha256 => text()();
+
+  /// Key of a known model whose published checksum matched, or null.
+  TextColumn get recognizedAs => text().nullable()();
+  TextColumn get license => text().nullable()();
+  BoolColumn get licenseAcknowledged =>
+      boolean().withDefault(const Constant(false))();
+
+  /// imported / testing / compatible / incompatible
+  TextColumn get status => text()();
+  BoolColumn get enabled => boolean().withDefault(const Constant(false))();
+  IntColumn get outputDims => integer().withDefault(const Constant(256))();
+  TextColumn get lastError => text().nullable()();
+  IntColumn get loadMs => integer().nullable()();
+  IntColumn get importedAt => integer()();
+}
+
+/// One embedding per video and model, cached by input hash.
+@DataClassName('VideoEmbeddingRow')
+class VideoEmbeddings extends Table {
+  IntColumn get videoId =>
+      integer().references(Videos, #id, onDelete: KeyAction.cascade)();
+  IntColumn get modelId =>
+      integer().references(LocalModels, #id, onDelete: KeyAction.cascade)();
+  TextColumn get inputHash => text()();
+  IntColumn get dims => integer()();
+
+  /// float32 little-endian, L2-normalised.
+  BlobColumn get vector => blob()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {videoId, modelId};
+}

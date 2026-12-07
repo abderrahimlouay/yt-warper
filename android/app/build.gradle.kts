@@ -47,6 +47,9 @@ dependencies {
     // on the classpath through the Flutter embedding; declared to compile
     // against it. Same version as resolved transitively.
     implementation("androidx.core:core:1.13.1")
+    // On-device embeddings (Phase 3, ADR-009). Apache-2.0; no permissions;
+    // ships arm64-v8a and x86_64 native code only. Models are user-imported.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
 }
 
 // ---------------------------------------------------------------------------

@@ -17,6 +17,8 @@ import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val io = Executors.newSingleThreadExecutor()
+    private val inference = Executors.newSingleThreadExecutor()
+    private var pendingModelPick: MethodChannel.Result? = null
     private val main = Handler(Looper.getMainLooper())
     private var pendingPick: MethodChannel.Result? = null
     private var pendingExport: Pair<MethodChannel.Result, File>? = null
@@ -33,6 +35,30 @@ class MainActivity : FlutterActivity() {
                     (getSystemService(ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager)
                         .isTouchExplorationEnabled,
                 )
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(messenger, INFERENCE_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "capabilities" -> result.success(InferenceHost.capabilities(this))
+                "systemState" -> result.success(InferenceHost.systemState(this))
+                "pickModel" -> pickModel(result)
+                "load" -> runInference(result) {
+                    InferenceHost.load(this, call.argument<String>("path") ?: "")
+                }
+                "embed" -> runInference(result) {
+                    InferenceHost.embed(
+                        call.argument<List<String>>("texts") ?: emptyList(),
+                        call.argument<Int>("outputSize") ?: 256,
+                    )
+                }
+                "unload" -> runInference(result) {
+                    InferenceHost.unload()
+                    null
+                }
+                "deleteModel" -> runInference(result) {
+                    InferenceHost.deleteModel(this, call.argument<String>("path") ?: "")
+                }
                 else -> result.notImplemented()
             }
         }
@@ -81,6 +107,34 @@ class MainActivity : FlutterActivity() {
         }
         @Suppress("DEPRECATION")
         startActivityForResult(intent, REQUEST_PICK)
+    }
+
+    /** Runs blocking inference work off the UI thread; maps failures to codes. */
+    private fun runInference(result: MethodChannel.Result, work: () -> Any?) {
+        inference.execute {
+            try {
+                val value = work()
+                main.post { result.success(value) }
+            } catch (e: InferenceHost.Failure) {
+                main.post { result.error(e.code, e.message, null) }
+            } catch (e: Throwable) {
+                main.post { result.error("internal", "Inference error", null) }
+            }
+        }
+    }
+
+    private fun pickModel(result: MethodChannel.Result) {
+        if (pendingModelPick != null) {
+            result.error("busy", "A file is already being picked", null)
+            return
+        }
+        pendingModelPick = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQUEST_MODEL)
     }
 
     private fun exportFile(
@@ -167,6 +221,16 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+            REQUEST_MODEL -> {
+                val result = pendingModelPick ?: return
+                pendingModelPick = null
+                val uri = data?.data
+                if (resultCode != Activity.RESULT_OK || uri == null) {
+                    result.success(null)
+                    return
+                }
+                runInference(result) { InferenceHost.importModel(this, uri) }
+            }
             REQUEST_EXPORT -> {
                 val (result, source) = pendingExport ?: return
                 pendingExport = null
@@ -217,6 +281,8 @@ class MainActivity : FlutterActivity() {
         const val FILES_CHANNEL = "yt_warper/files"
         const val REQUEST_PICK = 4101
         const val REQUEST_EXPORT = 4102
+        const val REQUEST_MODEL = 4103
+        const val INFERENCE_CHANNEL = "yt_warper/inference"
         val VIDEO_ID = Regex("^[A-Za-z0-9_-]{11}$")
     }
 }

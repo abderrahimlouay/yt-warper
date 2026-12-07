@@ -128,3 +128,25 @@ Code: `lib/features/classification/` (domain: `seed_taxonomy.dart`, `rules_class
 - **When it runs:** at app start and after an import that added events, in a background isolate.
 
 Known limits: titles only (no descriptions); generic or clickbait titles stay unclassified. Ambiguous words (e.g. "run", "art", "cover") can misfire; corrections and channel rules are the remedy until the embedding tier (Phase 3).
+
+## 12. Implementation notes (embedding tier, Phase 3, 2026-12-07)
+
+Code: `lib/features/ai/` (`local_inference_engine.dart` port; `litert_lm_engine.dart` channel; `known_models.dart`; `vector_index.dart`; `ai_store.dart`; `ai_service.dart`; `ai_settings_screen.dart`) and `android/.../InferenceHost.kt`. Tests: `test/features/ai/` with a deterministic `FakeEngine`.
+
+- **Import:** a `.litertlm` file only, through the system picker. It is copied to `files/models/model-<time>.litertlm` while computing SHA-256, with a 4 GB cap and a free-space check. A checksum matching a known published file gives a "Recognised" badge and its licence; unrecognised files need an explicit licence acknowledgement before use.
+- **Compatibility test:** status `testing` is written first, then the model loads and embeds one test sentence, and the vector is validated (finite, unit length). Outcome `compatible` or `incompatible`, with an error code. A crash during the test is detected at the next launch, and the model is disabled.
+- **Embedding job:**
+  - YouTube videos with a title, in batches of 16;
+  - cached by `sha256(modelSha | dims | input)`;
+  - each vector validated before storage (float32 BLOB);
+  - pauses when thermal status ≥ SEVERE, or when the battery is below 20% and not charging;
+  - stoppable; resumes where it left off.
+- **Classification by neighbours:**
+  - Only videos still without a topic from rules or the user are targets. The tier never overrides rules, channel rules or corrections.
+  - Labels come from user corrections, channel rules, and rules results with high or medium confidence.
+  - k = 10 nearest labelled videos with cosine ≥ 0.35. The winning topic needs a similarity-weighted share ≥ 0.6 and at least 4 supporting neighbours.
+  - Confidence is medium at a share ≥ 0.8 with ≥ 6 supporters, otherwise low.
+  - The rationale reads "Similar to N of your videos on this topic". Results are written as method `embedding`, and earlier runs are kept as history.
+- **Similar videos:** the 5 nearest by cosine, shown in the video sheet when a model is enabled.
+- **When it runs:** after each rules run (app start, after imports) if a model is enabled, and from Settings → On-device AI.
+- **Deferred:** cluster-based topic suggestions; GPU/NPU backends; thresholds tuned on a real labelled set (the current values are conservative defaults).

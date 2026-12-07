@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/database_providers.dart';
+import '../../ai/presentation/ai_settings_screen.dart';
 import '../../analytics/application/analytics_providers.dart';
 import '../../classification/application/classification_service.dart';
 import '../../classification/data/classification_store.dart';
@@ -83,6 +84,16 @@ class PreferencesSection extends ConsumerWidget {
                 .read(classificationRunnerProvider.notifier)
                 .run(force: true)
                 .catchError((Object _) {}),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.memory_outlined),
+          title: const Text('On-device AI'),
+          subtitle: const Text(
+            'Optional model that finds topics for vague titles. Offline.',
+          ),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()),
           ),
         ),
         ListTile(

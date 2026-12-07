@@ -92,3 +92,23 @@ All official figures come from flagship devices. **Mid-range performance is unkn
 
 - Capability probe: RAM (`ActivityManager.MemoryInfo`), ABI, API level, and GPU/NPU availability decide which tiers are offered. Unsupported tiers are hidden with an explanation.
 - `LocalInferenceEngine` isolates runtime choice, so swapping LiteRT-LM for llama.cpp or ONNX affects only the native plugin and one Dart adapter.
+
+## 10. Verified choices (Phase 3, 2026-12-07)
+
+| Item | Verified value | Source |
+|---|---|---|
+| Runtime | LiteRT-LM Android `com.google.ai.edge.litertlm:litertlm-android:0.20.1` (latest on Google Maven) | `maven-metadata.xml` on dl.google.com |
+| Runtime license | Apache-2.0 | github.com/google-ai-edge/LiteRT-LM LICENSE |
+| Runtime minSdk / ABIs | minSdk 24; native code for arm64-v8a and x86_64 only (no armeabi-v7a) | AAR manifest and `jni/` folder |
+| Runtime permissions / networking | AAR manifest declares no permissions; no `java.net` URL/Socket/HttpURLConnection use in its classes; only JSON-schema and compiler URLs in the native library strings | Inspection of the 0.20.1 AAR |
+| Runtime dependencies | LiteRT 2.4.1, LiteRT GPU 2.4.1, Gson 2.14.0, kotlin-reflect, kotlinx-coroutines-android | AAR POM |
+| Embedding API | `EmbeddingEngine(EmbeddingEngineConfig(modelPath, backend, cacheDir))`, `initialize()`, `computeEmbeddingBatch(List<List<InputData>>, EmbeddingOptions(normalize, outputSize))` → `float[]` | `javap` on the AAR classes |
+| Model | `litert-community/embeddinggemma-2-text-270m-litert-lm`, file `embeddinggemma-2-text-270m.litertlm`, 164,626,432 bytes, SHA-256 `2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb` | Hugging Face API |
+| Model license / gating | Apache-2.0; not gated (no sign-up or terms acceptance). The older v1 `embeddinggemma-300m` is gated under the Gemma terms and is not used | Model cards |
+| Model properties | 270M parameters (int4 QAT), text only, 100+ languages, Matryoshka outputs 128/256/512/768 | Model card |
+
+**Resolves OPEN_QUESTIONS Q6.** The app uses the CPU backend (works everywhere). GPU and NPU need extra manifest entries and per-device testing, so they are deferred. Vectors are 256 dimensions (Matryoshka), normalised by the runtime and validated by the app. Input format: `task: classification | text: <title> — <channel>`.
+
+**Alternatives considered:** multilingual MiniLM / multilingual-e5-small ONNX files (~118 MB int8) would need ONNX Runtime plus a separate SentencePiece tokenizer in the app. EmbeddingGemma 2 on LiteRT-LM is a single file with the tokenizer inside and an official stable Kotlin API.
+
+**APK size impact:** the universal release APK is 112.8 MB; split per ABI, arm64-v8a is 41.9 MB, armeabi-v7a 25.6 MB, x86_64 47.4 MB. NFR-6 (< 40 MB per ABI) is slightly exceeded on arm64; distribute split APKs or an AAB.

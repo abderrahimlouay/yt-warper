@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/formatting.dart';
+import '../../ai/data/ai_store.dart';
+import '../../ai/data/litert_lm_engine.dart';
 import '../../import/data/takeout_files.dart';
 import '../../import/presentation/import_screen.dart';
 import '../data/csv_export.dart';
@@ -107,7 +109,13 @@ class DataSection extends ConsumerWidget {
       builder: (_) => const _TypeToConfirmDialog(),
     );
     if (!(confirmed ?? false)) return;
-    await ref.read(appDatabaseProvider).deleteAllData();
+    final db = ref.read(appDatabaseProvider);
+    final engine = ref.read(localInferenceEngineProvider);
+    for (final m in await db.select(db.localModels).get()) {
+      await engine.deleteModelFile(m.filePath).catchError((Object _) => false);
+      await db.deleteModelRow(m.id);
+    }
+    await db.deleteAllData();
     await ref.read(takeoutFilesApiProvider).clearImportCache();
     messenger.showSnackBar(
       const SnackBar(content: Text('All data was deleted from this phone')),
@@ -142,8 +150,9 @@ class _TypeToConfirmDialogState extends State<_TypeToConfirmDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Every imported watch event, video and channel is erased from '
-            'this phone. This cannot be undone. Type $_word to confirm.',
+            'Every imported watch event, video and channel, your corrections '
+            'and any imported AI model are erased from this phone. This '
+            'cannot be undone. Type $_word to confirm.',
           ),
           const SizedBox(height: 12),
           TextField(

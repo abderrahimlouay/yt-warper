@@ -27,7 +27,9 @@ The project has its own repository (`main` branch, remote `abderrahimlouay/yt-wa
 - **Default:** English UI with externalized strings and RTL-safe layouts. The taxonomy keeps English names with an optional localized-name field. Arabic and French lexicon entries are included in the rules tier for better classification of multilingual titles.
 - **Trade-off:** full Arabic/French UI localization adds work but is cheap later because strings are externalized.
 
-### Q6 — LiteRT-LM minimum API level, ABIs, and license
+### Q6 — LiteRT-LM minimum API level, ABIs, and license — **Resolved (2026-12-07)**
+minSdk 24, arm64-v8a and x86_64, Apache-2.0 (LOCAL_AI_EVALUATION §10).
+
 Not found on the fetched official pages.
 - **Default:** verify from the GitHub repository and Maven metadata at the start of Phase 3. If it is incompatible with API 24, AI features are gated by API level, and the app's minSdk stays at 24.
 

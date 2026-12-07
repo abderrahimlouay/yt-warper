@@ -20,6 +20,8 @@ Checked: 2026-12-07.
 | ↳ `sqlite3_flutter_libs` | 0.6.0+eol | MIT | Empty shim, "no longer does anything" after sqlite3 v3 | None | None | Pulled in by `drift_flutter` |
 | `path_provider` (+ `_android` 2.3.1) | 2.1.6 | BSD-3-Clause (Flutter Authors) | Official | None (INTERNET appears only in its example app, which is not merged) | None found | Temporary directory for CSV export |
 | `androidx.core:core` (Android) | 1.13.1 | Apache-2.0 | Google; already resolved transitively through the Flutter embedding, declared explicitly to compile `FileProvider` | None | None | Sharing a Wrapped card image |
+| `com.google.ai.edge.litertlm:litertlm-android` (Android) | 0.20.1 | Apache-2.0 | Google (official Kotlin API, stable) | None (AAR manifest) | No `java.net` use found in classes; native strings contain only JSON-schema and compiler URLs | On-device embeddings (ADR-009) |
+| ↳ LiteRT / LiteRT GPU, Gson, kotlin-reflect, kotlinx-coroutines-android | 2.4.1 / 2.4.1, 2.14.0, 2.4.0, 1.11.0 | Apache-2.0 | transitive | None (merged release manifest check passes) | — | |
 | `crypto` | 3.0.8 | BSD-3-Clause (Dart authors) | Official | None | None | SHA-256 event keys |
 | `path` | 1.9.1 | BSD-3-Clause (Dart authors) | Official | None | None | |
 

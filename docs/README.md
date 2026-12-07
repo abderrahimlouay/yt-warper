@@ -1,7 +1,7 @@
 # yt-warper — Documentation
 
 **Project:** Personal, fully local YouTube Wrapped for Android.
-**Status:** Documentation approved by the user on 2026-12-07 ("could we start building the project"). **Phases 0–2 implemented (MVP feature-complete).** Pending: real-export smoke test (Q1) and the airplane-mode acceptance run (TESTING_STRATEGY §7). Later phases still require their own go-ahead.
+**Status:** Documentation approved by the user on 2026-12-07 ("could we start building the project"). **Phases 0–2 implemented (MVP feature-complete); Phase 3 (on-device embeddings) implemented, on-device run pending.** Pending: real-export smoke test (Q1) and the airplane-mode acceptance run (TESTING_STRATEGY §7). Later phases still require their own go-ahead.
 **Documentation date:** 2026-12-07 (all "checked" dates below refer to this date unless stated otherwise).
 
 ## 1. Summary
