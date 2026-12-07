@@ -270,13 +270,15 @@ class AiJob extends Notifier<AiJobState> {
   }
 
   /// Runs the enabled tiers: embeddings (new or changed videos, then
-  /// neighbour voting) and the language model (videos still without a
-  /// topic). Resumable: finished batches are stored, so a later run
-  /// continues.
-  Future<void> run() async {
+  /// neighbour voting) and, only when [includeLlm] is true, the language
+  /// model (videos still without a topic). Automatic runs (app start, after
+  /// an import) leave the slow language model out; it runs only when the
+  /// user taps Run or Resume. Resumable: finished batches are stored, so a
+  /// later run continues.
+  Future<void> run({bool includeLlm = false}) async {
     if (busy) return;
     final model = await _db.enabledEmbeddingModel();
-    final llm = await _db.enabledLlmModel();
+    final llm = includeLlm ? await _db.enabledLlmModel() : null;
     if (model == null && llm == null) return;
     _stop = false;
     int? classified;

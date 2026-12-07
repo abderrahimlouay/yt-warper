@@ -340,7 +340,7 @@ void main() {
         await job().testModel(m);
         engine.prompts.clear();
         await db.setModelEnabled(m.id, true);
-        await job().run();
+        await job().run(includeLlm: true);
 
         final sent = engine.prompts.join('\n');
         expect(sent, contains('Sunday at nonna'));
@@ -363,7 +363,7 @@ void main() {
 
         // Second run: nothing is asked again, including the "none" answer.
         engine.prompts.clear();
-        await job().run();
+        await job().run(includeLlm: true);
         expect(engine.prompts, isEmpty);
       },
     );
@@ -378,7 +378,7 @@ void main() {
       await db.setModelEnabled(m.id, true);
       engine.prompts.clear();
       engine.replyOverride = (_) => '{"items": "sorry"}';
-      await job().run();
+      await job().run(includeLlm: true);
       expect(engine.prompts, hasLength(3)); // batch, then two halves
       expect(container.read(aiJobProvider), isA<AiIdle>());
       final rows = await (db.select(
@@ -388,16 +388,36 @@ void main() {
       expect(rows.every((r) => r.insufficientEvidence), isTrue);
     });
 
+    test('automatic runs leave the language model out', () async {
+      await video('Vague_00001', 'Sunday at nonna');
+      final m = await addLlm();
+      await job().testModel(m);
+      await db.setModelEnabled(m.id, true);
+      engine.prompts.clear();
+      // What app start and imports call.
+      await job().run();
+      expect(engine.prompts, isEmpty);
+      expect(
+        await (db.select(
+          db.classifications,
+        )..where((t) => t.method.equals('llm'))).get(),
+        isEmpty,
+      );
+      // Tapping Run includes it.
+      await job().run(includeLlm: true);
+      expect(engine.prompts, isNotEmpty);
+    });
+
     test('pauses when the phone is hot', () async {
       await video('Vague_00001', 'Sunday at nonna');
       final m = await addLlm();
       await job().testModel(m);
       await db.setModelEnabled(m.id, true);
       engine.hot = true;
-      await job().run();
+      await job().run(includeLlm: true);
       expect(container.read(aiJobProvider), isA<AiPaused>());
       engine.hot = false;
-      await job().run();
+      await job().run(includeLlm: true);
       expect(container.read(aiJobProvider), isA<AiIdle>());
     });
 
@@ -420,7 +440,7 @@ void main() {
         expect(await job().summarize({'period': '2026'}), isNull);
 
         await video('Vague_00001', 'Sunday at nonna');
-        await job().run();
+        await job().run(includeLlm: true);
         await db.deleteModelRow(m.id);
         expect(
           await (db.select(

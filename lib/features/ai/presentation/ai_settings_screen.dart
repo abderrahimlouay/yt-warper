@@ -92,7 +92,8 @@ class AiSettingsScreen extends ConsumerWidget {
             blurb:
                 'Reads titles that are still without a topic and can write a '
                 'short summary of a Wrapped. Large and slow: best on phones '
-                'with 6 GB of memory or more, ideally while charging.',
+                'with 6 GB of memory or more, ideally while charging. It only '
+                'runs when you tap Run.',
           ),
           if (caps != null && caps.totalRamMb > 0)
             Padding(
@@ -234,7 +235,7 @@ class _JobCard extends ConsumerWidget {
         leading: const Icon(Icons.pause_circle_outline),
         title: Text(reason),
         trailing: TextButton(
-          onPressed: () => unawaited(job.run()),
+          onPressed: () => unawaited(job.run(includeLlm: true)),
           child: const Text('Resume'),
         ),
       ),
@@ -263,7 +264,7 @@ class _JobCard extends ConsumerWidget {
                   'topic model this time',
                 ),
           trailing: TextButton(
-            onPressed: () => unawaited(job.run()),
+            onPressed: () => unawaited(job.run(includeLlm: true)),
             child: const Text('Run'),
           ),
         ),
@@ -416,7 +417,8 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
                         );
                       }
                       await db.setModelEnabled(m.id, v);
-                      if (v) unawaited(job.run());
+                      // The language model starts only from Run.
+                      if (v && !llm) unawaited(job.run());
                     },
             ),
             Row(
