@@ -19,6 +19,7 @@ Checked: 2026-12-07.
 | ↳ `sqlite3` | 3.9.3 | MIT; SQLite itself is public domain | Same author | None | None in Dart code. **Build-time only:** its build hook downloads prebuilt SQLite binaries from the package's GitHub releases and checks them against SHA-256 hashes shipped in the package. The running app makes no request. SQLCipher and SQLite3MultipleCiphers are selectable via hook options (relevant to ADR-012) | |
 | ↳ `sqlite3_flutter_libs` | 0.6.0+eol | MIT | Empty shim, "no longer does anything" after sqlite3 v3 | None | None | Pulled in by `drift_flutter` |
 | `path_provider` (+ `_android` 2.3.1) | 2.1.6 | BSD-3-Clause (Flutter Authors) | Official | None (INTERNET appears only in its example app, which is not merged) | None found | Temporary directory for CSV export |
+| `androidx.core:core` (Android) | 1.13.1 | Apache-2.0 | Google; already resolved transitively through the Flutter embedding, declared explicitly to compile `FileProvider` | None | None | Sharing a Wrapped card image |
 | `crypto` | 3.0.8 | BSD-3-Clause (Dart authors) | Official | None | None | SHA-256 event keys |
 | `path` | 1.9.1 | BSD-3-Clause (Dart authors) | Official | None | None | |
 
@@ -39,7 +40,7 @@ Checked: 2026-12-07.
 
 | Package | Phase | Status |
 |---|---|---|
-| `fl_chart` 1.2.0 | 2 | License unverified |
+| `fl_chart` 1.2.0 | — | Not needed: custom charts (ADR-016) |
 | `go_router` | later | Unverified. The Phase 0 shell uses the built-in `Navigator` and `NavigationBar` instead |
 | `dynamic_color` | 2 | Unverified |
 | LiteRT-LM Android (`com.google.ai.edge.litertlm:litertlm-android`) | 3 | API level, ABIs, and license unresolved (OPEN_QUESTIONS Q6) |

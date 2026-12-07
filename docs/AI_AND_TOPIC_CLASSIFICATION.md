@@ -107,3 +107,24 @@ See USER_FLOWS §5. Corrections are stored in `user_video_corrections` and `user
 - The whole pipeline is offline by construction. "Unavailable" means only that no model is installed, the device is incompatible, or the job failed.
 - Any tier failing falls back to the previous tier's result. Analytics never wait for AI.
 - Jobs are resumable through a cursor in `jobs`. A crash or kill during a batch loses at most that batch.
+
+## 11. Implementation notes (rules tier, Phase 2, 2026-12-07)
+
+Code: `lib/features/classification/` (domain: `seed_taxonomy.dart`, `rules_classifier.dart`; data: `classification_store.dart`, `corrections_store.dart`; tests in `test/features/classification/`).
+
+- **Seed taxonomy v1:** 20 categories and 44 topics, with English, French and Arabic keywords. News and politics, religion and health are `is_sensitive`.
+- **Tokenisation:** Unicode letters, marks and digits plus `+ # . ' & -`, lower-cased. Leading `#` is trimmed so hashtags match. Single keywords match whole tokens; phrases match whole-word sequences.
+- **Scoring:** title keyword 1.0, channel-name keyword 0.6, phrases ×1.5.
+- **Category-level keywords** (e.g. "history", "science", "تاريخ") are new: they add half their weight to every topic in the category instead of competing with those topics.
+- **Decision:**
+  - a topic if its score is at least 1.0 with a lead of at least 0.5;
+  - otherwise the **category** (confidence low) if the category scores clear the same bar;
+  - otherwise insufficient evidence.
+  - Confidence is high at a score of at least 2 and a lead of at least 1, else medium.
+- **YouTube Music:** always "Songs and Music Videos" (medium confidence).
+- **Tags:** the matched keywords (up to 5), best topic first. Normalised to lower case with collapsed spaces. Aliases resolve merged or renamed tags.
+- **Cache key:** sha256 of `rules | lexiconVersion | taxonomyVersion | product | title | channel`. Unchanged videos are skipped. "Detect topics again" forces a full run. Old rows are kept with `is_current = 0`.
+- **Channel propagation:** a dominant topic needs 3 or more confident videos and a 60% share. Propagation is recomputed on every run, so it follows changes in the underlying data. Rationale `Channel pattern`, confidence low. Applies to YouTube (not Music) videos.
+- **When it runs:** at app start and after an import that added events, in a background isolate.
+
+Known limits: titles only (no descriptions); generic or clickbait titles stay unclassified. Ambiguous words (e.g. "run", "art", "cover") can misfire; corrections and channel rules are the remedy until the embedding tier (Phase 3).

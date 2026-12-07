@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/privacy_status_source.dart';
 import '../domain/privacy_status.dart';
 import 'data_section.dart';
+import 'preferences_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -14,6 +15,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: const [
+          PreferencesSection(),
           _SectionHeader('Privacy'),
           _PrivacySection(),
           _SectionHeader('Your data'),

@@ -91,3 +91,15 @@ On large screens (foldables or tablets), the layout switches to a navigation rai
 ## 9. Localization
 
 The MVP UI is in English, with all strings externalized (ARB). Titles are displayed in their original language with correct bidi handling. Additional UI languages are an open question (Q5).
+
+## 10. Implementation notes (Phase 2, 2026-12-07)
+
+- **Charts** are drawn with a small `CustomPaint` bar chart and ranked progress bars (`lib/core/widgets/charts.dart`); no charting dependency (ADR-016). Each chart has a screen-reader summary. Progress bars are excluded from semantics.
+- **Interests** uses segments: Topics (dynamics chips and expandable categories), Channels, Tags (with "Manage"). Topic detail shows an all-time monthly chart and top channels.
+- **Wrapped:**
+  - story mode is chosen unless a **screen reader** (Android touch exploration) is on, in which case the cards appear as a list;
+  - users can switch in either direction (ADR-017);
+  - cards fill the screen on curated gradients;
+  - the share preview shows the exact PNG before the Android share sheet opens.
+- **Dynamic color** is deferred; the brand seed scheme is used in both themes. Theme mode (system, dark or light) is in Settings → Appearance.
+- **Plurals:** counts use `countNoun` ("1 different video", "2 different videos").

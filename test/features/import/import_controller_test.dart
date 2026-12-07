@@ -31,6 +31,9 @@ class FakeFiles implements TakeoutFilesApi {
 
   @override
   Future<bool> openYouTubeVideo(String videoId) async => true;
+
+  @override
+  Future<bool> shareImage(String path) async => true;
 }
 
 void main() {

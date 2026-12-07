@@ -55,6 +55,9 @@ abstract interface class TakeoutFilesApi {
   /// Hands a watch URL to another app (YouTube or a browser) via an Android
   /// intent. This app makes no request itself (ADR-011).
   Future<bool> openYouTubeVideo(String videoId);
+
+  /// Opens the Android share sheet for a PNG in the app's cache/share/.
+  Future<bool> shareImage(String path);
 }
 
 class MethodChannelTakeoutFiles implements TakeoutFilesApi {
@@ -86,6 +89,10 @@ class MethodChannelTakeoutFiles implements TakeoutFilesApi {
         'mimeType': mimeType,
       }) ??
       false;
+
+  @override
+  Future<bool> shareImage(String path) async =>
+      await _channel.invokeMethod<bool>('shareImage', {'path': path}) ?? false;
 
   @override
   Future<bool> openYouTubeVideo(String videoId) async =>

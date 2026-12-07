@@ -93,3 +93,15 @@ Events (analysis TZ = UTC, base filter applied):
 4. Topic metrics depend on classification coverage and quality.
 5. Hour/day statistics assume a single timezone.
 6. Each Takeout export contains the full history; deleted history entries remain in yt-warper unless the user deletes them here.
+
+## 8. Implementation notes (Phase 2, 2026-12-07)
+
+Code: `lib/features/analytics/domain/analytics_engine.dart` (pure Dart, run in a background isolate), tests in `test/features/analytics/`.
+
+- **Timezone:** the device timezone is used (DST-aware through the platform). A separate analysis-timezone setting is deferred. Local calendar fields are computed once per data load (`AnalyticsFacts.localize`).
+- **Base filter:** ads are always excluded. YouTube Music is included only when the "Include YouTube Music" setting is on (default off, OPEN_QUESTIONS Q3).
+- **Topic metrics** use the effective topic node. A video classified only at category level appears as "<Category> (general)". Category shares sum all topics in the category.
+- **Series:** daily for month and custom ranges up to 62 days, otherwise monthly. Zero buckets are included.
+- **Emerging limit:** a topic that already holds a large share cannot double under the smoothed ratio (for example, 50% → 95% gives ln(39/21) = 0.62 < ln 2), so it is not marked as growing. This is a property of the formula and is stated in the About text.
+- **Thresholds** live in `AnalyticsThresholds` (version 1).
+- **Comparison periods:** previous month, previous year, or the custom range shifted back. All-time has no comparison.

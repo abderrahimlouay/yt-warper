@@ -89,3 +89,14 @@ Status values: **Accepted**, **Proposed**, **Open**. All ADRs that were Proposed
 - **Decision:** (b). Only `.json` entries whose first bytes look like an activity array are written, as `cache/import/<n>.json`. Entry names are never used as paths, and extraction is capped at 20,000 entries and 2 GB. The cache is cleared after each import.
 - **Consequences:** Temporary disk use up to the size of the history JSON, inside the app sandbox and excluded from backup. No extra Dart dependency. Zip-slip is impossible by construction.
 - **Status:** Accepted (implemented in Phase 1).
+
+### ADR-016 — Custom-painted charts instead of a chart library
+- **Context:** The dashboard needs bar charts and ranked bars only. `fl_chart`'s license was unverified, and every dependency must be reviewed (CLAUDE.md).
+- **Decision:** A ~150-line `CustomPaint` bar chart and `LinearProgressIndicator`-based ranked bars, with semantics summaries.
+- **Consequences:** No dependency and full control over honest axes (zero baseline). Richer charts (stacked shares) need more custom code later.
+- **Status:** Accepted (Phase 2).
+
+### ADR-017 — Screen-reader detection through Android touch exploration
+- **Context:** Flutter's `accessibleNavigation` is true whenever any accessibility service runs. Screen-time apps (e.g. on the test Pixel 6a) turned the Wrapped story into the list layout for users who do not use a screen reader.
+- **Decision:** Ask Android's `AccessibilityManager.isTouchExplorationEnabled` over the existing platform channel. A toggle in both layouts lets users switch.
+- **Status:** Accepted (Phase 2).

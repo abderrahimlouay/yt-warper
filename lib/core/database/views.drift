@@ -1,0 +1,60 @@
+import 'tables.dart';
+
+-- Effective classification (docs/DATA_MODEL.md §4). Precedence:
+-- 1. user correction (a topic, or an explicit "unclassified")
+-- 2. user channel rule
+-- 3. best current machine classification (llm > embedding > rules)
+--    that is not "insufficient evidence".
+CREATE VIEW effective_video_topics AS
+SELECT
+  v.id AS video_id,
+  CASE
+    WHEN uc.mark_unclassified = 1 THEN NULL
+    WHEN uc.topic_id IS NOT NULL THEN uc.topic_id
+    WHEN r.topic_id IS NOT NULL THEN r.topic_id
+    ELSE mc.topic_id
+  END AS topic_id,
+  CASE
+    WHEN uc.mark_unclassified = 1 THEN NULL
+    WHEN uc.topic_id IS NOT NULL THEN uc.subtopic_id
+    WHEN r.topic_id IS NOT NULL THEN NULL
+    ELSE mc.subtopic_id
+  END AS subtopic_id,
+  CASE
+    WHEN uc.mark_unclassified = 1 THEN 'user'
+    WHEN uc.topic_id IS NOT NULL THEN 'user'
+    WHEN r.topic_id IS NOT NULL THEN 'channel_rule'
+    ELSE mc.method
+  END AS source,
+  CASE
+    WHEN uc.mark_unclassified = 1 OR uc.topic_id IS NOT NULL
+      OR r.topic_id IS NOT NULL THEN 'high'
+    ELSE mc.confidence
+  END AS confidence
+FROM videos v
+LEFT JOIN user_video_corrections uc ON uc.video_id = v.id
+LEFT JOIN user_channel_rules r ON r.channel_id = v.channel_id
+LEFT JOIN classifications mc ON mc.id = (
+  SELECT c.id FROM classifications c
+  WHERE c.video_id = v.id AND c.is_current = 1
+    AND c.insufficient_evidence = 0
+  ORDER BY CASE c.method WHEN 'llm' THEN 3 WHEN 'embedding' THEN 2 ELSE 1 END DESC
+  LIMIT 1
+);
+
+-- Machine tags of current classifications plus user-added tags, minus
+-- user-removed tags.
+CREATE VIEW effective_video_tags AS
+SELECT t.video_id AS video_id, t.tag_id AS tag_id
+FROM (
+  SELECT c.video_id AS video_id, ct.tag_id AS tag_id
+  FROM classification_tags ct
+  JOIN classifications c ON c.id = ct.classification_id
+  WHERE c.is_current = 1
+  UNION
+  SELECT video_id, tag_id FROM user_video_tags WHERE "action" = 'add'
+) t
+WHERE NOT EXISTS (
+  SELECT 1 FROM user_video_tags x
+  WHERE x.video_id = t.video_id AND x.tag_id = t.tag_id AND x."action" = 'remove'
+);

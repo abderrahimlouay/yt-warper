@@ -23,3 +23,12 @@ String formatTime(BuildContext context, int utcMs) {
 
 String formatDateTime(BuildContext context, int utcMs) =>
     '${formatDate(context, utcMs)}, ${formatTime(context, utcMs)}';
+
+/// "1 video", "2 videos" with locale-aware number formatting.
+String countNoun(
+  BuildContext context,
+  int n,
+  String singular, [
+  String? plural,
+]) =>
+    '${formatCount(context, n)} ${n == 1 ? singular : (plural ?? '${singular}s')}';

@@ -65,6 +65,19 @@ DoD: all TAKEOUT_IMPORT_SPEC tests and TESTING_STRATEGY §2–3, §5 and §9 pas
 
 DoD: TESTING_STRATEGY §4 and §6 (rules plus validator), §7 (full airplane-mode checklist) and §8 pass; no "watch time" wording anywhere (a string scan test); every metric has an About text.
 
+**Status (2026-12-07):**
+- [x] Schema v2 via the first migration (topics, tags, aliases, classifications, corrections, settings, effective-classification views). Migration and data-integrity tests pass; also verified on the Pixel 6a by upgrading a real v1 database
+- [x] Seed taxonomy v1 (20 categories, 44 topics, English, French and Arabic keywords), rules classifier with category-level evidence, channel propagation, caching by input hash, provenance
+- [x] Corrections: topic per video, "no topic", channel rules, add/remove/restore tags, rename and merge tags (aliases), user topics
+- [x] Analytics engine: all ANALYTICS_SPEC metrics and dynamics, DST-tested; Overview dashboard; Interests (topics, channels, tags, topic detail); About sheets
+- [x] Wrapped: builder, story viewer (auto-advance, tap, hold, swipe), list mode for screen readers, share with preview through a FileProvider limited to `cache/share/`
+- [x] Settings: theme, include YouTube Music, personal topics in Wrapped, detect topics again, manage tags
+- [x] 104 tests; "watch time" string scan; benchmarks in BENCHMARKS.md
+- [ ] Full airplane-mode checklist run (TESTING_STRATEGY §7): needs your participation with the phone offline
+- [ ] Golden tests: deferred (screenshots are verified on device instead)
+- [ ] Analysis-timezone setting: deferred; the device timezone is used (ANALYTICS_SPEC §8)
+- [ ] Android dynamic color: deferred (UI_UX_SPEC §10)
+
 **MVP milestone = end of Phase 2.**
 
 ## Phase 3 — Local embeddings (Release 2)

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
+import '../../classification/application/classification_service.dart';
 import '../data/takeout_files.dart';
 import '../data/takeout_scanner.dart';
 
@@ -188,6 +191,15 @@ class ImportController extends Notifier<ImportState> {
         nowMs: DateTime.now().millisecondsSinceEpoch,
       );
       await _files.clearImportCache();
+    }
+    if (added > 0) {
+      // Detect topics for the new videos in the background.
+      unawaited(
+        ref
+            .read(classificationRunnerProvider.notifier)
+            .run()
+            .catchError((Object _) {}),
+      );
     }
     state = status == 'failed'
         ? const ImportFailed(ImportFailure.invalidFile)

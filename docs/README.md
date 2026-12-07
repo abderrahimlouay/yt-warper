@@ -1,7 +1,7 @@
 # yt-warper — Documentation
 
 **Project:** Personal, fully local YouTube Wrapped for Android.
-**Status:** Documentation approved by the user on 2026-12-07 ("could we start building the project"). **Phase 0 complete; Phase 1 (import and data) implemented, pending the real-export smoke test.** Later phases still require their own go-ahead.
+**Status:** Documentation approved by the user on 2026-12-07 ("could we start building the project"). **Phases 0–2 implemented (MVP feature-complete).** Pending: real-export smoke test (Q1) and the airplane-mode acceptance run (TESTING_STRATEGY §7). Later phases still require their own go-ahead.
 **Documentation date:** 2026-12-07 (all "checked" dates below refer to this date unless stated otherwise).
 
 ## 1. Summary
@@ -65,6 +65,9 @@ Hard constraints (see [DECISIONS.md](DECISIONS.md) ADR-001, ADR-002):
 | 012 | No database encryption in MVP; rely on Android FBE + sandbox; revisit | Accepted |
 | 013 | Navigation: four destinations (Overview, History, Interests, Wrapped) | Accepted |
 | 014 | Ads excluded and YouTube Music separated from default metrics | Accepted |
+| 015 | Zip entries extracted to private cache under fixed names | Accepted |
+| 016 | Custom-painted charts, no chart library | Accepted |
+| 017 | Screen-reader detection via touch exploration | Accepted |
 
 ## 5. Open questions (summary)
 

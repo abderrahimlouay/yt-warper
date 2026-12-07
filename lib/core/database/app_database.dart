@@ -1,109 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/classification/data/classification_store.dart';
 import '../../features/import/domain/watch_record.dart';
+import 'app_database.steps.dart';
+import 'tables.dart';
 
 part 'app_database.g.dart';
-
-/// Schema v1 (docs/DATA_MODEL.md). Classification tables arrive in v2
-/// (Phase 2) through a tested migration.
-
-@DataClassName('ImportRow')
-class Imports extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  IntColumn get startedAt => integer()();
-  IntColumn get finishedAt => integer().nullable()();
-  TextColumn get sourceDisplayName => text()();
-  TextColumn get sourceKind => text()();
-  TextColumn get parserVersion => text()();
-  TextColumn get titlePrefix => text().nullable()();
-
-  /// running / completed / failed / cancelled
-  TextColumn get status => text()();
-  IntColumn get recordsTotal => integer().withDefault(const Constant(0))();
-  IntColumn get eventsNew => integer().withDefault(const Constant(0))();
-  IntColumn get eventsExisting => integer().withDefault(const Constant(0))();
-  IntColumn get skipped => integer().withDefault(const Constant(0))();
-}
-
-@DataClassName('ChannelRow')
-class Channels extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get channelKey => text().unique()();
-  TextColumn get youtubeChannelId => text().nullable()();
-  TextColumn get name => text().nullable()();
-  IntColumn get firstSeenAt => integer()();
-  IntColumn get lastSeenAt => integer()();
-}
-
-@DataClassName('VideoRow')
-class Videos extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get videoKey => text().unique()();
-  TextColumn get youtubeVideoId => text().nullable().unique()();
-  TextColumn get identityConfidence =>
-      text().withDefault(const Constant('strong'))();
-  IntColumn get channelId => integer().nullable().references(
-    Channels,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-  TextColumn get currentTitle => text().nullable()();
-  TextColumn get product => text()();
-
-  /// Time of the most recent event; decides which title is "current".
-  IntColumn get lastSeenAt => integer()();
-}
-
-@DataClassName('VideoTitleRow')
-class VideoTitles extends Table {
-  IntColumn get videoId =>
-      integer().references(Videos, #id, onDelete: KeyAction.cascade)();
-  TextColumn get title => text()();
-  IntColumn get firstSeenAt => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {videoId, title};
-}
-
-@DataClassName('WatchEventRow')
-@TableIndex(name: 'idx_events_time', columns: {#watchedAtUtc})
-@TableIndex(name: 'idx_events_video_time', columns: {#videoId, #watchedAtUtc})
-@TableIndex(
-  name: 'idx_events_filter_time',
-  columns: {#product, #isAd, #watchedAtUtc},
-)
-class WatchEvents extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get eventKey => text().unique()();
-
-  /// Null for removed/unavailable videos.
-  IntColumn get videoId => integer().nullable().references(
-    Videos,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-  IntColumn get watchedAtUtc => integer()();
-  TextColumn get rawTime => text()();
-  TextColumn get product => text()();
-  BoolColumn get isAd => boolean()();
-  IntColumn get firstImportId => integer().nullable().references(
-    Imports,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-}
-
-@DataClassName('EventImportSourceRow')
-class EventImportSources extends Table {
-  IntColumn get eventId =>
-      integer().references(WatchEvents, #id, onDelete: KeyAction.cascade)();
-  IntColumn get importId =>
-      integer().references(Imports, #id, onDelete: KeyAction.cascade)();
-
-  @override
-  Set<Column<Object>> get primaryKey => {eventId, importId};
-}
 
 /// Counts shown on the Overview library card. Ads are always reported
 /// separately and never counted as watch events.
@@ -219,20 +122,48 @@ const String parserVersion = 'takeout-json/1';
     VideoTitles,
     WatchEvents,
     EventImportSources,
+    Topics,
+    Tags,
+    TagAliases,
+    Classifications,
+    ClassificationTags,
+    UserVideoCorrections,
+    UserVideoTags,
+    UserChannelRules,
+    AppSettings,
   ],
+  include: {'views.drift'},
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'yt_warper'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        // v2 adds classification; existing v1 tables are unchanged.
+        await m.createTable(schema.topics);
+        await m.createTable(schema.tags);
+        await m.createTable(schema.tagAliases);
+        await m.createTable(schema.classifications);
+        await m.createTable(schema.classificationTags);
+        await m.createTable(schema.userVideoCorrections);
+        await m.createTable(schema.userVideoTags);
+        await m.createTable(schema.userChannelRules);
+        await m.createTable(schema.appSettings);
+        await m.createIndex(schema.idxClassVideoCurrent);
+        await m.createView(schema.effectiveVideoTopics);
+        await m.createView(schema.effectiveVideoTags);
+      },
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      await ensureSeedTaxonomy();
     },
   );
 
@@ -526,6 +457,14 @@ class AppDatabase extends _$AppDatabase {
   /// Removes every row and compacts the file (FR-9).
   Future<void> deleteAllData() async {
     await transaction(() async {
+      await delete(classificationTags).go();
+      await delete(classifications).go();
+      await delete(userVideoTags).go();
+      await delete(userVideoCorrections).go();
+      await delete(userChannelRules).go();
+      await delete(tagAliases).go();
+      await delete(tags).go();
+      await (delete(topics)..where((t) => t.origin.isNotValue('seed'))).go();
       await delete(eventImportSources).go();
       await delete(watchEvents).go();
       await delete(videoTitles).go();

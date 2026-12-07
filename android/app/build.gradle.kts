@@ -42,6 +42,13 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    // FileProvider for sharing a Wrapped card image (user-initiated). Already
+    // on the classpath through the Flutter embedding; declared to compile
+    // against it. Same version as resolved transitively.
+    implementation("androidx.core:core:1.13.1")
+}
+
 // ---------------------------------------------------------------------------
 // ADR-002: release builds must not declare any network permission.
 // Runs after the release manifest is merged (app + all library manifests) and

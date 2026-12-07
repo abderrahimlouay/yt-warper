@@ -180,3 +180,17 @@ Differences from §3:
 - Location: `drift_flutter`'s default, the app-private `app_flutter/yt_warper.sqlite` under `/data/data/<package>/`. It is not in shared storage, and backup is excluded.
 - Full reset deletes all rows and runs `VACUUM`. It does not delete the file. `pm clear` or uninstalling removes the file.
 - Batched writes use raw SQL upserts for speed, then call `markTablesUpdated` so live queries refresh. This was found missing during on-device testing; a regression test now covers it.
+
+## 9. Implementation status (schema v2, Phase 2, 2026-12-07)
+
+Added through the first migration (`from1To2` in `app_database.dart`, snapshots in `drift_schemas/`, tests in `test/drift/`): `topics`, `tags`, `tag_aliases`, `classifications`, `classification_tags`, `user_video_corrections`, `user_video_tags`, `user_channel_rules`, `app_settings`, index `idx_class_video_current`, and the views `effective_video_topics` and `effective_video_tags` (`lib/core/database/views.drift`).
+
+Differences from §3:
+- User tag corrections are rows in `user_video_tags(video_id, tag_id, action ∈ add|remove)` rather than JSON columns, so the effective-tags view is plain SQL.
+- `user_channel_rules` holds a topic only (no tags).
+- `tags.merged_into` is not used. A merge rewrites references to the surviving tag and records the old name in `tag_aliases`.
+- `topics.deprecated_by` is not implemented yet; it arrives with the first taxonomy revision.
+- A classification may point to a **category** node when only the category is clear ("History (general)").
+- `video_embeddings`, `local_models` and `jobs` arrive with Phase 3.
+- `effective_video_topics` also exposes `source` and `confidence`.
+- "Delete all data" also clears classifications, corrections, tags and user topics; the seed taxonomy and settings stay.

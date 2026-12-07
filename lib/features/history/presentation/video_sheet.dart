@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/formatting.dart';
+import '../../classification/presentation/classification_editor.dart';
 import '../../import/data/takeout_files.dart';
 
 final videoDetailProvider = FutureProvider.autoDispose
@@ -127,6 +128,7 @@ class _Content extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Text(formatDateTime(context, t)),
           ),
+        ClassificationSection(videoId: detail.video.id),
         if (olderTitles.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text('Earlier titles', style: theme.textTheme.titleSmall),

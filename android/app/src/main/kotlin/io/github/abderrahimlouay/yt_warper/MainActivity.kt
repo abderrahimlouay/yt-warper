@@ -27,6 +27,12 @@ class MainActivity : FlutterActivity() {
         MethodChannel(messenger, PRIVACY_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getPrivacyStatus" -> result.success(privacyStatus())
+                // True only for screen readers (TalkBack), unlike Flutter's
+                // accessibleNavigation, which any accessibility service sets.
+                "isTouchExplorationEnabled" -> result.success(
+                    (getSystemService(ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager)
+                        .isTouchExplorationEnabled,
+                )
                 else -> result.notImplemented()
             }
         }
@@ -46,6 +52,7 @@ class MainActivity : FlutterActivity() {
                     result,
                 )
                 "openYouTubeVideo" -> result.success(openYouTubeVideo(call.argument<String>("videoId")))
+                "shareImage" -> result.success(shareImage(call.argument<String>("path")))
                 else -> result.notImplemented()
             }
         }
@@ -99,6 +106,29 @@ class MainActivity : FlutterActivity() {
         }
         @Suppress("DEPRECATION")
         startActivityForResult(intent, REQUEST_EXPORT)
+    }
+
+    /** Opens the Android share sheet for an image in cache/share/ (user-initiated). */
+    private fun shareImage(path: String?): Boolean {
+        val file = path?.let { File(it) } ?: return false
+        val shareDir = File(cacheDir, "share").canonicalPath
+        if (!file.isFile || !file.canonicalPath.startsWith(shareDir)) return false
+        val uri = androidx.core.content.FileProvider.getUriForFile(
+            this,
+            "$packageName.share",
+            file,
+        )
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        return try {
+            startActivity(Intent.createChooser(send, null))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
     }
 
     private fun openYouTubeVideo(videoId: String?): Boolean {
