@@ -70,7 +70,7 @@ description: Use when working on tagging, taxonomy, embeddings, local LLM infere
 ```
 
 ## 4. Actions requiring your approval
-1. `git init` in the project folder.
+1. ~~`git init` in the project folder~~ — done 2026-12-07.
 2. Installing the official `dart-flutter` Claude Code plugin (global configuration change).
 3. Creating `/CLAUDE.md` from CLAUDE_MD_PROPOSAL.md.
 4. Creating the three skills above under `.claude/skills/`.

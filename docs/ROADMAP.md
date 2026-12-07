@@ -15,7 +15,7 @@ flowchart LR
 DoD: the user approves these documents, and Q1 (real Takeout structure) is answered or the parser is explicitly scoped to the community-observed shape.
 
 ## Phase 0 — Foundations
-- Own git repository for the project (requires approval; see README §3), plus Flutter/Android toolchain setup (DEVELOPMENT_SETUP).
+- Flutter/Android toolchain setup (DEVELOPMENT_SETUP). The project repository already exists.
 - Flutter app skeleton, theme, navigation shell, strict lints, CI.
 - No-INTERNET guarantee: manifest removal, the merged-manifest Gradle check, `qa` build type, and the socket test.
 - Backup rules (`allowBackup=false`, `dataExtractionRules`, `fullBackupContent`).

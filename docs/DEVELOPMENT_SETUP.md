@@ -8,7 +8,7 @@ Observed on this machine (2026-12-07): OpenJDK 21 is installed. Flutter and Dart
 - `flutter doctor` must pass before Phase 0.
 
 ## 2. Repository
-- `git init` inside `/home/abderrahim/Documents/yt-warper` (see README §3). `.gitignore` for Flutter/Android. Never commit model files, real Takeout exports, or keystore secrets.
+- Own repository initialized 2026-12-07 (remote `abderrahimlouay/yt-warper`, branch `main`). Add a `.gitignore` for Flutter/Android. Never commit model files, real Takeout exports, or keystore secrets.
 - Proposed structure: see TECHNICAL_ARCHITECTURE §2. Add `tool/fixtures/` (synthetic generator) and `tool/checks/` (manifest permission check).
 
 ## 3. Build types
