@@ -112,3 +112,16 @@ All official figures come from flagship devices. **Mid-range performance is unkn
 **Alternatives considered:** multilingual MiniLM / multilingual-e5-small ONNX files (~118 MB int8) would need ONNX Runtime plus a separate SentencePiece tokenizer in the app. EmbeddingGemma 2 on LiteRT-LM is a single file with the tokenizer inside and an official stable Kotlin API.
 
 **APK size impact:** the universal release APK is 112.8 MB; split per ABI, arm64-v8a is 41.9 MB, armeabi-v7a 25.6 MB, x86_64 47.4 MB. NFR-6 (< 40 MB per ABI) is slightly exceeded on arm64; distribute split APKs or an AAB.
+
+## 11. Verified choices (Phase 4, 2026-12-07)
+
+| Item | Verified value | Source |
+|---|---|---|
+| LLM API | `Engine(EngineConfig(modelPath, backend, maxNumTokens, cacheDir))`, `createConversation(ConversationConfig(systemInstruction, samplerConfig, maxOutputToken, thinkingConfig, enableResponseFormat))`, `sendMessage(text, responseFormat = ResponseFormat.json(schema))` | `javap` on the 0.20.1 AAR and `Config.kt`/`Conversation.kt` at tag v0.20.1 |
+| Constrained output | `ResponseFormat.json(schema)` and `ResponseFormat.regex(pattern)`; requires `enableResponseFormat = true` on the conversation. **Resolves the open point in AI_AND_TOPIC_CLASSIFICATION §5**; the validator stays mandatory | Same |
+| Model type detection | `ModelInfo.from(path)` returns `ModelInfo.Llm` or `ModelInfo.Embedding` from the file's metadata | `ModelInfo.kt` at v0.20.1 |
+| Reference LLM | `litert-community/gemma-4-E2B-it-litert-lm`, file `gemma-4-E2B-it.litertlm` (CPU), 2,588,147,712 bytes, SHA-256 `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`, Apache-2.0, not gated | Hugging Face API, revision `2e12bfd8` |
+
+**Not chosen as reference:** Qwen3.5-0.8B (`Qwen3.5-0.8B_mixed48_h1024.litertlm`, 486,539,264 bytes, Apache-2.0) is smaller, but its model card reports that a new conversation on a reused engine inherits the recurrent state of the previous one in released LiteRT-LM versions; the app reuses one engine across batches. Gemma 3 1B/270M packages are gated under the Gemma terms. Any other `.litertlm` LLM can still be imported (unrecognised, with licence acknowledgement) and must pass the same test.
+
+Measured results are in BENCHMARKS.md.

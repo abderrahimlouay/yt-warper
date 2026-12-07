@@ -1,14 +1,19 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
+import '../../classification/data/classification_store.dart';
 import '../data/ai_store.dart';
 import '../data/litert_lm_engine.dart';
+import '../domain/llm_tasks.dart';
 import '../domain/local_inference_engine.dart';
 import '../domain/vector_index.dart';
 
@@ -18,9 +23,12 @@ sealed class AiJobState {
 }
 
 class AiIdle extends AiJobState {
-  const AiIdle({this.lastClassified, this.lastEmbedded});
+  const AiIdle({this.lastClassified, this.lastEmbedded, this.lastAsked});
   final int? lastClassified;
   final int? lastEmbedded;
+
+  /// Videos the language model found a topic for in the last run.
+  final int? lastAsked;
 }
 
 class AiTesting extends AiJobState {
@@ -32,6 +40,19 @@ class AiEmbedding extends AiJobState {
   final int done;
   final int total;
   final bool stopping;
+}
+
+/// The language model is reading titles that still have no topic.
+class AiAsking extends AiJobState {
+  const AiAsking(this.done, this.total, {this.stopping = false});
+  final int done;
+  final int total;
+  final bool stopping;
+}
+
+/// A Wrapped summary is being written.
+class AiSummarizing extends AiJobState {
+  const AiSummarizing();
 }
 
 class AiClassifying extends AiJobState {
@@ -97,6 +118,9 @@ class AiJob extends Notifier<AiJobState> {
   bool _stop = false;
   static const int batchSize = 16;
 
+  /// Latency limit for the LLM test batch (ADR-018); lowered in tests.
+  int gateMs = llmGateMs;
+
   @override
   AiJobState build() => const AiIdle();
 
@@ -104,10 +128,16 @@ class AiJob extends Notifier<AiJobState> {
   LocalInferenceEngine get _engine => ref.read(localInferenceEngineProvider);
 
   bool get busy =>
-      state is AiTesting || state is AiEmbedding || state is AiClassifying;
+      state is AiTesting ||
+      state is AiEmbedding ||
+      state is AiClassifying ||
+      state is AiAsking ||
+      state is AiSummarizing;
 
-  /// Loads the model and embeds a test sentence. The status is written as
-  /// `testing` first so a native crash is detected at the next start.
+  /// Loads the model and runs a fixed synthetic task: one test sentence for
+  /// an embedding model, one test batch for a language model. The status is
+  /// written as `testing` first so a native crash is detected at the next
+  /// start.
   Future<bool> testModel(LocalModelRow model) async {
     if (busy) return false;
     state = const AiTesting();
@@ -116,6 +146,7 @@ class AiJob extends Notifier<AiJobState> {
       const LocalModelsCompanion(status: Value('testing')),
     );
     try {
+      if (model.kind == 'llm') return await _testLlm(model);
       final loadMs = await _engine.load(model.filePath);
       final v = await _engine.embed([
         'task: classification | text: test',
@@ -149,79 +180,271 @@ class AiJob extends Notifier<AiJobState> {
     }
   }
 
+  Future<bool> _testLlm(LocalModelRow model) async {
+    final loadMs = await _engine.load(model.filePath, kind: ModelKind.llm);
+    final nodes = await _db.llmTaxonomy();
+    final slugs = {for (final n in nodes) n.slug};
+    final watch = Stopwatch()..start();
+    final answers = await _askBatch(nodes, slugs, [
+      for (final t in llmTestBatch) (title: t.title, channel: t.channel),
+    ]);
+    watch.stop();
+    var correct = 0;
+    for (var i = 0; i < llmTestBatch.length; i++) {
+      final slug = answers[i]?.slug;
+      if (slug != null && llmTestBatch[i].expected.contains(slug)) correct++;
+    }
+    final ms = watch.elapsedMilliseconds;
+    final String? error = answers.isEmpty
+        ? 'invalid_output'
+        : ms > gateMs
+        ? 'too_slow'
+        : null;
+    await _db.updateModel(
+      model.id,
+      LocalModelsCompanion(
+        status: Value(error == null ? 'compatible' : 'incompatible'),
+        enabled: error == null ? const Value.absent() : const Value(false),
+        loadMs: Value(loadMs),
+        benchMs: Value(ms),
+        testCorrect: Value(correct),
+        lastError: Value(error),
+      ),
+    );
+    if (error != null) {
+      state = AiFailed(InferenceException(error).message);
+      return false;
+    }
+    state = const AiIdle();
+    return true;
+  }
+
+  /// Asks the loaded LLM about one batch. Output that fails validation is
+  /// retried once as two half-batches (AI_AND_TOPIC_CLASSIFICATION §13).
+  /// Returns validated answers by item index; missing items had no usable
+  /// answer.
+  Future<Map<int, LlmAnswer>> _askBatch(
+    List<TaxonomyNode> nodes,
+    Set<String> slugs,
+    List<LlmItem> items, {
+    bool retry = true,
+  }) async {
+    final reply = await _engine.generate(
+      system: classificationSystemPrompt(nodes),
+      prompt: classificationUserPrompt(items),
+      jsonSchema: classificationSchema(items.length, slugs),
+      maxOutputTokens: 24 * items.length + 32,
+    );
+    final parsed = parseClassification(reply.text, items.length, slugs);
+    if (parsed != null && parsed.length == items.length) return parsed;
+    if (!retry || items.length < 2) return parsed ?? const {};
+    final half = items.length ~/ 2;
+    final first = await _askBatch(
+      nodes,
+      slugs,
+      items.sublist(0, half),
+      retry: false,
+    );
+    final second = await _askBatch(
+      nodes,
+      slugs,
+      items.sublist(half),
+      retry: false,
+    );
+    return {
+      ...?parsed,
+      ...first,
+      for (final e in second.entries) e.key + half: e.value,
+    };
+  }
+
   void stop() {
-    if (state is AiEmbedding) {
+    final s = state;
+    if (s is AiEmbedding) {
       _stop = true;
-      final s = state as AiEmbedding;
       state = AiEmbedding(s.done, s.total, stopping: true);
+    } else if (s is AiAsking) {
+      _stop = true;
+      state = AiAsking(s.done, s.total, stopping: true);
     }
   }
 
-  /// Embeds new or changed videos, then classifies videos without a topic.
-  /// Resumable: finished batches are stored, so a later run continues.
+  /// Runs the enabled tiers: embeddings (new or changed videos, then
+  /// neighbour voting) and the language model (videos still without a
+  /// topic). Resumable: finished batches are stored, so a later run
+  /// continues.
   Future<void> run() async {
     if (busy) return;
     final model = await _db.enabledEmbeddingModel();
-    if (model == null) return;
+    final llm = await _db.enabledLlmModel();
+    if (model == null && llm == null) return;
     _stop = false;
-    var embedded = 0;
+    int? classified;
+    int? embedded;
     try {
-      final pending = await _db.videosNeedingEmbedding(model);
-      if (pending.isNotEmpty) {
-        state = AiEmbedding(0, pending.length);
-        await _engine.load(model.filePath);
-        for (var i = 0; i < pending.length; i += batchSize) {
-          if (_stop) {
-            state = const AiPaused('Stopped. Your progress is kept.');
-            return;
-          }
-          final pause = (await _engine.systemState()).pauseReason;
-          if (pause != null) {
-            state = AiPaused('$pause. Your progress is kept.');
-            return;
-          }
-          final chunk = pending.sublist(
-            i,
-            i + batchSize > pending.length ? pending.length : i + batchSize,
-          );
-          final vectors = await _engine.embed([
-            for (final c in chunk) c.text,
-          ], dims: model.outputDims);
-          final items = <({int videoId, String hash, Float32List vector})>[];
-          for (var j = 0; j < chunk.length; j++) {
-            if (isValidEmbedding(vectors[j], model.outputDims)) {
-              items.add((
-                videoId: chunk[j].videoId,
-                hash: chunk[j].hash,
-                vector: vectors[j],
-              ));
-            }
-          }
-          await _db.writeEmbeddings(model.id, items);
-          embedded += items.length;
-          state = AiEmbedding(i + chunk.length, pending.length);
-        }
+      if (model != null) {
+        final r = await _runEmbeddings(model);
+        if (r == null) return;
+        (classified, embedded) = r;
       }
-      state = const AiClassifying();
-      final vectors = await _db.loadEmbeddings(model.id);
-      final labels = await _db.labelsForPropagation();
-      final targets = await _db.videosWithoutTopic();
-      final dims = model.outputDims;
-      final results = await Isolate.run(
-        () => classifyByNeighbors(
-          vectors: vectors,
-          dims: dims,
-          labels: labels,
-          targets: targets,
-        ),
-        debugName: 'neighbor-classifier',
+      int? asked;
+      if (llm != null) {
+        asked = await _runLlm(llm);
+        if (asked == null) return;
+      }
+      state = AiIdle(
+        lastClassified: classified,
+        lastEmbedded: embedded,
+        lastAsked: asked,
       );
-      await _db.writeEmbeddingClassifications(model, results);
-      state = AiIdle(lastClassified: results.length, lastEmbedded: embedded);
     } on InferenceException catch (e) {
       state = AiFailed(e.message);
     } finally {
       await _engine.unload().catchError((Object _) {});
+    }
+  }
+
+  /// Null when paused or stopped (state already set).
+  Future<int?> _runLlm(LocalModelRow model) async {
+    final pending = await _db.videosForLlm(model);
+    if (pending.isEmpty) return 0;
+    final nodes = await _db.llmTaxonomy();
+    final slugs = {for (final n in nodes) n.slug};
+    final ids = await _db.topicIdsBySlug();
+    state = AiAsking(0, pending.length);
+    await _engine.load(model.filePath, kind: ModelKind.llm);
+    var found = 0;
+    for (var i = 0; i < pending.length; i += llmBatchSize) {
+      if (_stop) {
+        state = const AiPaused('Stopped. Your progress is kept.');
+        return null;
+      }
+      final pause = (await _engine.systemState()).pauseReason;
+      if (pause != null) {
+        state = AiPaused('$pause. Your progress is kept.');
+        return null;
+      }
+      final chunk = pending.sublist(
+        i,
+        i + llmBatchSize > pending.length ? pending.length : i + llmBatchSize,
+      );
+      final answers = await _askBatch(nodes, slugs, [
+        for (final c in chunk) (title: c.title, channel: c.channel),
+      ]);
+      final results = <LlmResult>[];
+      for (var j = 0; j < chunk.length; j++) {
+        final a = answers[j];
+        final topicId = a?.slug == null ? null : ids[a!.slug];
+        if (topicId != null) found++;
+        results.add((
+          videoId: chunk[j].videoId,
+          hash: chunk[j].hash,
+          topicId: topicId,
+          confidence: a?.confidence ?? 'low',
+        ));
+      }
+      await _db.writeLlmClassifications(model, results);
+      state = AiAsking(i + chunk.length, pending.length);
+    }
+    return found;
+  }
+
+  /// Returns (classified, embedded), or null when paused or stopped.
+  Future<(int, int)?> _runEmbeddings(LocalModelRow model) async {
+    var embedded = 0;
+    final pending = await _db.videosNeedingEmbedding(model);
+    if (pending.isNotEmpty) {
+      state = AiEmbedding(0, pending.length);
+      await _engine.load(model.filePath);
+      for (var i = 0; i < pending.length; i += batchSize) {
+        if (_stop) {
+          state = const AiPaused('Stopped. Your progress is kept.');
+          return null;
+        }
+        final pause = (await _engine.systemState()).pauseReason;
+        if (pause != null) {
+          state = AiPaused('$pause. Your progress is kept.');
+          return null;
+        }
+        final chunk = pending.sublist(
+          i,
+          i + batchSize > pending.length ? pending.length : i + batchSize,
+        );
+        final vectors = await _engine.embed([
+          for (final c in chunk) c.text,
+        ], dims: model.outputDims);
+        final items = <({int videoId, String hash, Float32List vector})>[];
+        for (var j = 0; j < chunk.length; j++) {
+          if (isValidEmbedding(vectors[j], model.outputDims)) {
+            items.add((
+              videoId: chunk[j].videoId,
+              hash: chunk[j].hash,
+              vector: vectors[j],
+            ));
+          }
+        }
+        await _db.writeEmbeddings(model.id, items);
+        embedded += items.length;
+        state = AiEmbedding(i + chunk.length, pending.length);
+      }
+    }
+    state = const AiClassifying();
+    final vectors = await _db.loadEmbeddings(model.id);
+    final labels = await _db.labelsForPropagation();
+    final targets = await _db.videosWithoutTopic();
+    final dims = model.outputDims;
+    final results = await Isolate.run(
+      () => classifyByNeighbors(
+        vectors: vectors,
+        dims: dims,
+        labels: labels,
+        targets: targets,
+      ),
+      debugName: 'neighbor-classifier',
+    );
+    await _db.writeEmbeddingClassifications(model, results);
+    await _engine.unload();
+    return (results.length, embedded);
+  }
+
+  /// Writes a neutral summary of [facts] with the enabled language model.
+  /// Cached by facts, model and prompt version. Returns null when no usable
+  /// summary could be written; throws [InferenceException] for engine
+  /// failures.
+  Future<String?> summarize(Map<String, Object?> facts) async {
+    final model = await _db.enabledLlmModel();
+    if (model == null) throw const InferenceException('not_loaded');
+    final key =
+        aiSummaryKeyPrefix +
+        sha256
+            .convert(
+              utf8.encode(
+                '${model.sha256}|$summaryPromptVersion|${jsonEncode(facts)}',
+              ),
+            )
+            .toString();
+    final cached = await _db.getSetting(key);
+    if (cached != null) return cached;
+    if (busy) throw const InferenceException('busy');
+    state = const AiSummarizing();
+    try {
+      await _engine.load(model.filePath, kind: ModelKind.llm);
+      for (var attempt = 0; attempt < 2; attempt++) {
+        final reply = await _engine.generate(
+          system: summarySystemPrompt,
+          prompt: summaryUserPrompt(facts),
+          maxOutputTokens: 120,
+        );
+        final text = validateSummary(reply.text, facts);
+        if (text != null) {
+          await _db.setSetting(key, text);
+          return text;
+        }
+      }
+      return null;
+    } finally {
+      await _engine.unload().catchError((Object _) {});
+      state = const AiIdle();
     }
   }
 }

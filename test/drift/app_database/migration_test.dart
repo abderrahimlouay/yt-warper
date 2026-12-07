@@ -9,6 +9,8 @@ import 'package:yt_warper/core/database/app_database.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -140,6 +142,43 @@ void main() {
             .get();
         expect(topics.single.read<int>('video_id'), 1);
         expect(topics.single.read<int?>('topic_id'), isNull);
+      },
+    );
+  });
+
+  test('v3 → v4 keeps imported models and adds empty test columns', () async {
+    const model = v3.LocalModelsData(
+      id: 1,
+      kind: 'embedding',
+      runtime: 'litert-lm',
+      displayName: 'Synthetic model',
+      filePath: '/data/models/model-1.litertlm',
+      sizeBytes: 1000,
+      sha256: 'ab',
+      recognizedAs: null,
+      license: null,
+      licenseAcknowledged: 0,
+      status: 'compatible',
+      enabled: 1,
+      outputDims: 256,
+      lastError: null,
+      loadMs: 1300,
+      importedAt: 5,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(oldDb.localModels, model),
+      validateItems: (newDb) async {
+        final row = (await newDb.select(newDb.localModels).get()).single;
+        expect(row.displayName, 'Synthetic model');
+        expect(row.enabled, 1);
+        expect(row.loadMs, 1300);
+        expect(row.benchMs, isNull);
+        expect(row.testCorrect, isNull);
       },
     );
   });

@@ -70,6 +70,8 @@ Viewing history can reveal health, religion, politics, sexuality, and other sens
 
 Covered in LOCAL_AI_EVALUATION §7. AI is **off** until the user imports a model and explicitly enables it. There are no cloud model settings, no API-key fields, and no "remote endpoint" options anywhere in the UI or code.
 
+The optional language model (Phase 4, ADR-018) runs in the same process with the same restrictions. It receives only titles and channel names of videos that still lack a topic, or the facts already shown on Wrapped cards; never search history, URLs or other events. Its output is validated and shown as plain text, never logged, and never executed. Wrapped summaries are labelled "AI-generated", stay out of shared images, and are deleted with the model.
+
 ## 8. Logging
 
 - Release builds: no `print`/`debugPrint` of content. A logging wrapper accepts only enumerated event names, counts, and durations.

@@ -87,8 +87,18 @@ class InferenceException implements Exception {
           'processor).',
     'out_of_memory' => 'Not enough free memory to run the model.',
     'load_failed' =>
-      'The model file could not be loaded. It may be damaged '
-          'or not an embedding model.',
+      'The model file could not be loaded. It may be damaged or made for '
+          'another runtime.',
+    'unknown_kind' =>
+      'This file is neither an embedding model nor a language model that '
+          'the app can use.',
+    'too_slow' =>
+      'The model is too slow on this phone (the test took more than '
+          '90 seconds).',
+    'invalid_output' =>
+      'The model did not give usable answers in the test, so it is not '
+          'used.',
+    'busy' => 'The on-device model is busy. Try again in a moment.',
     'unsupported_format' => 'Only .litertlm model files are supported.',
     'storage_full' => 'Not enough free storage for this model.',
     'too_large' => 'The model file is too large.',
@@ -102,6 +112,25 @@ class InferenceException implements Exception {
   String toString() => 'InferenceException($code)';
 }
 
+/// Model kinds read from the file's own metadata.
+enum ModelKind { embedding, llm, unknown }
+
+/// Text produced by a local LLM. Untrusted: always validated before use and
+/// never logged.
+class GenerationResult {
+  const GenerationResult({
+    required this.text,
+    required this.constrained,
+    required this.ms,
+  });
+
+  final String text;
+
+  /// Whether the runtime enforced the JSON schema.
+  final bool constrained;
+  final int ms;
+}
+
 /// Port for on-device inference runtimes (TECHNICAL_ARCHITECTURE §7). The
 /// domain never depends on a specific runtime.
 abstract interface class LocalInferenceEngine {
@@ -113,8 +142,21 @@ abstract interface class LocalInferenceEngine {
   /// Null when cancelled.
   Future<ImportedModelFile?> importModelFile();
 
-  /// Loads a model; returns load time in milliseconds.
-  Future<int> load(String path);
+  /// Reads the model kind from the file's metadata.
+  Future<ModelKind> modelKind(String path);
+
+  /// Loads a model; returns load time in milliseconds. One model is loaded
+  /// at a time.
+  Future<int> load(String path, {ModelKind kind = ModelKind.embedding});
+
+  /// One greedy, stateless generation with a loaded LLM. With [jsonSchema]
+  /// the runtime constrains the output when it can.
+  Future<GenerationResult> generate({
+    required String system,
+    required String prompt,
+    String? jsonSchema,
+    int maxOutputTokens = 256,
+  });
 
   /// L2-normalised embeddings with [dims] dimensions, one per text.
   Future<List<Float32List>> embed(List<String> texts, {required int dims});
@@ -138,8 +180,19 @@ class NoModelEngine implements LocalInferenceEngine {
   Future<ImportedModelFile?> importModelFile() async => null;
 
   @override
-  Future<int> load(String path) =>
+  Future<ModelKind> modelKind(String path) async => ModelKind.unknown;
+
+  @override
+  Future<int> load(String path, {ModelKind kind = ModelKind.embedding}) =>
       Future.error(const InferenceException('runtime_unavailable'));
+
+  @override
+  Future<GenerationResult> generate({
+    required String system,
+    required String prompt,
+    String? jsonSchema,
+    int maxOutputTokens = 256,
+  }) => Future.error(const InferenceException('not_loaded'));
 
   @override
   Future<List<Float32List>> embed(List<String> texts, {required int dims}) =>

@@ -6,6 +6,7 @@
 class KnownModel {
   const KnownModel({
     required this.key,
+    this.kind = 'embedding',
     required this.name,
     required this.fileName,
     required this.sha256,
@@ -15,6 +16,9 @@ class KnownModel {
   });
 
   final String key;
+
+  /// embedding / llm
+  final String kind;
   final String name;
   final String fileName;
   final String sha256;
@@ -34,7 +38,22 @@ const List<KnownModel> knownModels = [
     source:
         'huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm',
   ),
+  recommendedLlmModel,
 ];
+
+/// Reference LLM (ADR-018, LOCAL_AI_EVALUATION §11). Checked on 2026-12-07
+/// against the Hugging Face API for litert-community/gemma-4-E2B-it-litert-lm
+/// at revision 2e12bfd8 (Apache-2.0, not gated). CPU file.
+const KnownModel recommendedLlmModel = KnownModel(
+  key: 'gemma-4-e2b-it',
+  kind: 'llm',
+  name: 'Gemma 4 E2B (instruction-tuned)',
+  fileName: 'gemma-4-E2B-it.litertlm',
+  sha256: '181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c',
+  sizeBytes: 2588147712,
+  license: 'Apache-2.0',
+  source: 'huggingface.co/litert-community/gemma-4-E2B-it-litert-lm',
+);
 
 /// The model the app suggests (shown with download instructions).
 const KnownModel recommendedEmbeddingModel = KnownModel(

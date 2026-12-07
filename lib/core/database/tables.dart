@@ -267,7 +267,7 @@ class AppSettings extends Table {
 class LocalModels extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// embedding (an LLM kind arrives in Phase 4)
+  /// embedding / llm, read from the file's metadata at import
   TextColumn get kind => text()();
 
   /// litert-lm
@@ -291,6 +291,11 @@ class LocalModels extends Table {
   IntColumn get outputDims => integer().withDefault(const Constant(256))();
   TextColumn get lastError => text().nullable()();
   IntColumn get loadMs => integer().nullable()();
+
+  /// LLMs only (schema v4): latency of the synthetic test batch and how many
+  /// of its titles were answered as expected.
+  IntColumn get benchMs => integer().nullable()();
+  IntColumn get testCorrect => integer().nullable()();
   IntColumn get importedAt => integer()();
 }
 

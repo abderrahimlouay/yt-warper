@@ -6,6 +6,7 @@ import 'package:yt_warper/app/app.dart';
 import 'package:yt_warper/app/theme.dart';
 import 'package:yt_warper/core/database/app_database.dart';
 import 'package:yt_warper/core/database/database_providers.dart';
+import 'package:yt_warper/features/ai/application/ai_service.dart';
 import 'package:yt_warper/features/analytics/application/analytics_providers.dart';
 import 'package:yt_warper/features/analytics/data/analytics_queries.dart';
 import 'package:yt_warper/features/analytics/domain/analytics_engine.dart';
@@ -122,6 +123,7 @@ Widget _app({
           const AnalyticsEngine(DeviceClock()).compute(_facts, period),
     ),
     topTagsProvider.overrideWith((ref, period) async => const <TagCount>[]),
+    modelsProvider.overrideWith((ref) => Stream.value(const <LocalModelRow>[])),
   ],
   child: const YtWarperApp(),
 );

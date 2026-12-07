@@ -14,6 +14,7 @@ import '../../analytics/domain/period.dart';
 import '../../analytics/presentation/period_selector.dart';
 import '../../import/data/takeout_files.dart';
 import '../domain/wrapped_builder.dart';
+import 'ai_summary_sheet.dart';
 
 /// Curated palettes (UI_UX_SPEC §2): dark enough for white text (WCAG AA).
 const List<(Color, Color)> wrappedPalettes = [
@@ -95,7 +96,7 @@ class _WrappedStoryScreenState extends ConsumerState<WrappedStoryScreen> {
 }
 
 /// List alternative to the story for screen reader users (UI_UX_SPEC §8).
-class _AccessibleList extends StatelessWidget {
+class _AccessibleList extends ConsumerWidget {
   const _AccessibleList({
     required this.cards,
     required this.periodLabel,
@@ -107,10 +108,16 @@ class _AccessibleList extends StatelessWidget {
   final VoidCallback onPlay;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     appBar: AppBar(
       title: Text('Wrapped: $periodLabel'),
       actions: [
+        if (ref.watch(llmEnabledProvider))
+          IconButton(
+            tooltip: 'AI summary',
+            icon: const Icon(Icons.auto_awesome_outlined),
+            onPressed: () => showAiSummary(context, cards, periodLabel),
+          ),
         TextButton.icon(
           onPressed: onPlay,
           icon: const Icon(Icons.play_arrow),
@@ -242,6 +249,12 @@ class _StoryState extends ConsumerState<_Story>
     if (mounted) _progress.forward();
   }
 
+  Future<void> _summary() async {
+    _progress.stop();
+    await showAiSummary(context, widget.cards, widget.periodLabel);
+    if (mounted) _progress.forward();
+  }
+
   Future<void> _about() async {
     _progress.stop();
     final card = widget.cards[_index];
@@ -309,6 +322,13 @@ class _StoryState extends ConsumerState<_Story>
                     icon: const Icon(Icons.view_agenda_outlined),
                     onPressed: widget.onList,
                   ),
+                  if (ref.watch(llmEnabledProvider))
+                    IconButton(
+                      tooltip: 'AI summary',
+                      color: Colors.white,
+                      icon: const Icon(Icons.auto_awesome_outlined),
+                      onPressed: _summary,
+                    ),
                   IconButton(
                     tooltip: 'About this card',
                     color: Colors.white,

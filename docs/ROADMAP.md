@@ -92,6 +92,9 @@ DoD: TESTING_STRATEGY §4 and §6 (rules plus validator), §7 (full airplane-mod
 DoD: benchmarks recorded on ≥ 2 physical devices; acceptance thresholds met, or the feature is gated by capability; airplane-mode checklist rerun with a model.
 
 ## Phase 4 — Local LLM (Release 3)
+
+**Status (2026-12-07):** implemented (ADR-018): LLM load and constrained generation in the Kotlin bridge, model kind read from file metadata, prompt v1 with the closed slug list, validator with a malformed-output test suite, LLM step after embeddings for videos still without a topic, Wrapped summaries (facts only, numbers checked, labelled "AI-generated"), compatibility test with a 90 s gate, schema v4 with migration tests. Verified on the Pixel 6a with Gemma 4 E2B (BENCHMARKS.md): loads in 11.4 s, test batch 8/8 in 28.6 s, ≈ 3.2 s per title, Wrapped summary in ≈ 10 s, no thermal pause. Pending: a full run over all untopiced titles; tags and cluster naming.
+
 - Generation path in the bridge; prompt v1; constrained candidate list; validator integration; neutral summaries for Wrapped.
 - Device gating by RAM and benchmark.
 

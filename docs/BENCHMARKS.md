@@ -50,3 +50,21 @@ Model: EmbeddingGemma 2 Text 270M (`.litertlm`, 157 MB, SHA-256 verified), CPU b
 Not yet measured: a 100k-video library (expected ≈ 5 h at this rate, so the job's pause/resume matters), and GPU backend.
 
 Bugs found by this run, both fixed: (1) release builds crashed at startup because LiteRT's transitive Play model-delivery chain (with WorkManager) was stripped by R8; the chain is now excluded (DEPENDENCIES.md). (2) R8 renamed LiteRT-LM classes looked up over JNI; keep rules added in `android/app/proguard-rules.pro`. The crash guard correctly disabled the model after crash (2).
+
+## On-device language model (Phase 4), Pixel 6a, 2026-12-07
+
+Model: Gemma 4 E2B (`gemma-4-E2B-it.litertlm`, 2,588,147,712 bytes, SHA-256 verified), CPU backend, greedy decoding, JSON schema for classification. Library: the user's own import; 2,684 YouTube videos still had no topic after rules and embeddings. Only counts and timings were recorded.
+
+| Measure | Result |
+|---|---|
+| Import (copy into app storage with SHA-256), kind detection and compatibility test | ≈ 70 s in total |
+| Model load | 11.4 s |
+| Test batch (8 synthetic titles, EN/FR/AR) | 28.6 s; 8 of 8 as expected |
+| Classification job | 152 titles in ≈ 7.5 min (≈ 3.2 s per title); stopped by the user action, resumable |
+| Full job estimate for 2,684 titles | ≈ 2.4 h |
+| App memory (TOTAL PSS) while the model is loaded | 1.3–1.6 GB; ≈ 0.2 GB after unloading |
+| Thermal status during the job | 2 (moderate); never reached the pause threshold (3) |
+| Battery temperature | 37.6 °C → 38.5 °C |
+| Wrapped summary (load + generation, validated) | ≈ 8–11 s; then served from cache |
+
+The 90 s gate passes with a wide margin on this phone. The job is suited to running while charging; a background (WorkManager) runner stays deferred (ROADMAP "Deferred").

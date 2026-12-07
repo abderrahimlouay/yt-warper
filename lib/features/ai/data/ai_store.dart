@@ -6,11 +6,23 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../classification/data/classification_store.dart';
+import '../../classification/domain/seed_taxonomy.dart';
 import '../domain/known_models.dart';
+import '../domain/llm_tasks.dart';
 import '../domain/local_inference_engine.dart';
 import '../domain/vector_index.dart';
 
 typedef EmbeddingInput = ({int videoId, String text, String hash});
+typedef LlmTarget = ({int videoId, String title, String? channel, String hash});
+typedef LlmResult = ({
+  int videoId,
+  String hash,
+  int? topicId,
+  String confidence,
+});
+
+/// Prefix of cached Wrapped summaries in app_settings.
+const String aiSummaryKeyPrefix = 'ai_summary:';
 
 /// Persistence for local models, embeddings and embedding-tier
 /// classifications (DATA_MODEL §3, AI_AND_TOPIC_CLASSIFICATION §4 Tier 1).
@@ -21,22 +33,27 @@ extension AiStore on AppDatabase {
     localModels,
   )..orderBy([(t) => OrderingTerm.desc(t.importedAt)])).watch();
 
-  Future<LocalModelRow?> enabledEmbeddingModel() =>
+  Future<LocalModelRow?> enabledModel(String kind) =>
       (select(localModels)
             ..where(
               (t) =>
-                  t.kind.equals('embedding') &
+                  t.kind.equals(kind) &
                   t.enabled.equals(true) &
                   t.status.equals('compatible'),
             )
             ..limit(1))
           .getSingleOrNull();
 
-  Future<int> addModel(ImportedModelFile f) {
+  Future<LocalModelRow?> enabledEmbeddingModel() => enabledModel('embedding');
+
+  Future<LocalModelRow?> enabledLlmModel() => enabledModel('llm');
+
+  /// [kind] comes from the file's metadata (`embedding` or `llm`).
+  Future<int> addModel(ImportedModelFile f, {String kind = 'embedding'}) {
     final known = recognizeModel(f.sha256);
     return into(localModels).insert(
       LocalModelsCompanion.insert(
-        kind: 'embedding',
+        kind: kind,
         runtime: 'litert-lm',
         displayName: known?.name ?? f.displayName,
         filePath: f.path,
@@ -53,11 +70,15 @@ extension AiStore on AppDatabase {
   Future<void> updateModel(int id, LocalModelsCompanion values) =>
       (update(localModels)..where((t) => t.id.equals(id))).write(values);
 
-  /// Only one embedding model is enabled at a time.
+  /// Only one model of each kind is enabled at a time.
   Future<void> setModelEnabled(int id, bool enabled) => transaction(() async {
     if (enabled) {
-      await (update(localModels)..where((t) => t.kind.equals('embedding')))
-          .write(const LocalModelsCompanion(enabled: Value(false)));
+      final row = await (select(
+        localModels,
+      )..where((t) => t.id.equals(id))).getSingle();
+      await (update(localModels)..where((t) => t.kind.equals(row.kind))).write(
+        const LocalModelsCompanion(enabled: Value(false)),
+      );
     }
     await updateModel(id, LocalModelsCompanion(enabled: Value(enabled)));
   });
@@ -73,14 +94,128 @@ extension AiStore on AppDatabase {
         ),
       );
 
-  /// Removes a model row with its embeddings and embedding classifications.
+  /// Removes a model row with its embeddings, the classifications it made
+  /// and, for an LLM, cached Wrapped summaries.
   Future<void> deleteModelRow(int id) => transaction(() async {
+    final row = await (select(
+      localModels,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     await (delete(classifications)..where(
-          (t) => t.method.equals('embedding') & t.localModelId.equals(id),
+          (t) =>
+              t.method.isIn(const ['embedding', 'llm']) &
+              t.localModelId.equals(id),
         ))
         .go();
+    if (row?.kind == 'llm') await clearAiSummaries();
     await (delete(localModels)..where((t) => t.id.equals(id))).go();
   });
+
+  Future<void> clearAiSummaries() => (delete(
+    appSettings,
+  )..where((t) => t.key.like('$aiSummaryKeyPrefix%'))).go();
+
+  // ---------------------------------------------------------------- LLM tier
+
+  /// Seed taxonomy nodes offered to the LLM (categories and topics).
+  Future<List<TaxonomyNode>> llmTaxonomy() async {
+    final rows =
+        await (select(topics)
+              ..where((t) => t.origin.equals('seed'))
+              ..orderBy([(t) => OrderingTerm.asc(t.slug)]))
+            .get();
+    return [for (final r in rows) (slug: r.slug, name: r.displayName)];
+  }
+
+  static String llmHash(String modelSha, String title, String? channel) =>
+      sha256
+          .convert(
+            utf8.encode(
+              'llm|$modelSha|$llmPromptVersion|$taxonomyVersion|$title|'
+              '${channel ?? ''}',
+            ),
+          )
+          .toString();
+
+  /// YouTube videos still without a topic after every other tier and not
+  /// corrected by the user, minus those already asked with the same input,
+  /// prompt, taxonomy and model. Most-watched first.
+  Future<List<LlmTarget>> videosForLlm(LocalModelRow model) async {
+    final rows = await customSelect(
+      'SELECT v.id AS id, v.current_title AS title, c.name AS channel, '
+      '(SELECT COUNT(*) FROM watch_events w WHERE w.video_id = v.id) AS n, '
+      '(SELECT x.input_hash FROM classifications x WHERE x.video_id = v.id '
+      "AND x.method = 'llm' AND x.is_current = 1 AND x.local_model_id = ? "
+      'LIMIT 1) AS hash '
+      'FROM effective_video_topics e JOIN videos v ON v.id = e.video_id '
+      'LEFT JOIN channels c ON c.id = v.channel_id '
+      "WHERE v.product = 'youtube' AND v.current_title IS NOT NULL "
+      'AND e.topic_id IS NULL AND NOT EXISTS (SELECT 1 FROM '
+      'user_video_corrections u WHERE u.video_id = v.id) '
+      'ORDER BY n DESC, v.id',
+      variables: [Variable.withInt(model.id)],
+    ).get();
+    final out = <LlmTarget>[];
+    for (final r in rows) {
+      final title = r.read<String>('title');
+      final channel = r.read<String?>('channel');
+      final hash = llmHash(model.sha256, title, channel);
+      if (r.read<String?>('hash') != hash) {
+        out.add((
+          videoId: r.read<int>('id'),
+          title: title,
+          channel: channel,
+          hash: hash,
+        ));
+      }
+    }
+    return out;
+  }
+
+  /// Stores one batch of LLM answers. Unanswered or "none" items are stored
+  /// as insufficient evidence so they are not asked again with the same
+  /// inputs. Earlier LLM rows for these videos become history.
+  Future<void> writeLlmClassifications(
+    LocalModelRow model,
+    List<LlmResult> results,
+  ) async {
+    if (results.isEmpty) return;
+    await transaction(() async {
+      await customStatement(
+        'UPDATE classifications SET is_current = 0 '
+        "WHERE method = 'llm' AND is_current = 1 AND video_id IN "
+        '(${List.filled(results.length, '?').join(',')})',
+        [for (final r in results) r.videoId],
+      );
+      await batch((b) {
+        for (final r in results) {
+          final none = r.topicId == null;
+          b.customStatement(
+            'INSERT INTO classifications (video_id, method, local_model_id, '
+            'taxonomy_version, schema_version, prompt_version, input_hash, '
+            'topic_id, subtopic_id, confidence, score, insufficient_evidence, '
+            'rationale, summary, created_at, is_current) '
+            "VALUES (?, 'llm', ?, ?, ?, ?, ?, ?, NULL, ?, NULL, ?, ?, NULL, ?, 1)",
+            [
+              r.videoId,
+              model.id,
+              taxonomyVersion,
+              classificationSchemaVersion,
+              llmPromptVersion,
+              r.hash,
+              r.topicId,
+              none ? 'low' : r.confidence,
+              none ? 1 : 0,
+              none
+                  ? 'The on-device language model found no clear topic'
+                  : 'Chosen by the on-device language model from the title',
+              _now,
+            ],
+          );
+        }
+      });
+    });
+    markTablesUpdated([classifications]);
+  }
 
   static String embeddingHash(String modelSha, int dims, String text) =>
       sha256.convert(utf8.encode('emb|$modelSha|$dims|$text')).toString();

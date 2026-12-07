@@ -194,3 +194,7 @@ Differences from §3:
 - `video_embeddings`, `local_models` and `jobs` arrive with Phase 3.
 - `effective_video_topics` also exposes `source` and `confidence`.
 - "Delete all data" also clears classifications, corrections, tags and user topics; the seed taxonomy and settings stay.
+
+## 10. Implementation status (schema v4, Phase 4, 2026-12-07)
+
+`local_models` gains `bench_ms` (latency of the LLM compatibility batch) and `test_correct` (synthetic titles answered correctly), added by `from3To4`. `kind` is now `embedding` or `llm`, detected from the file. Classifications with method `llm` are linked through `local_model_id` and removed with their model. Wrapped summaries are cached in `app_settings` under `ai_summary:<hash>` and removed with any LLM model.

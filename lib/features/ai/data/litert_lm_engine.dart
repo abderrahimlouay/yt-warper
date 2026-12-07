@@ -69,9 +69,47 @@ class LiteRtLmEngine implements LocalInferenceEngine {
   }
 
   @override
-  Future<int> load(String path) async {
-    final m = await _call<Map<Object?, Object?>>('load', {'path': path});
+  Future<ModelKind> modelKind(String path) async =>
+      switch (await _call<String>('modelKind', {'path': path})) {
+        'llm' => ModelKind.llm,
+        'embedding' => ModelKind.embedding,
+        _ => ModelKind.unknown,
+      };
+
+  @override
+  Future<int> load(String path, {ModelKind kind = ModelKind.embedding}) async {
+    final m = await _call<Map<Object?, Object?>>('load', {
+      'path': path,
+      'kind': kind.name,
+    });
     return (m?['loadMs'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Output larger than this is rejected before any parsing.
+  static const int maxOutputChars = 16 * 1024;
+
+  @override
+  Future<GenerationResult> generate({
+    required String system,
+    required String prompt,
+    String? jsonSchema,
+    int maxOutputTokens = 256,
+  }) async {
+    final m = await _call<Map<Object?, Object?>>('generate', {
+      'system': system,
+      'prompt': prompt,
+      'schema': jsonSchema,
+      'maxOutputTokens': maxOutputTokens,
+    });
+    final text = m?['text'];
+    if (text is! String || text.length > maxOutputChars) {
+      throw const InferenceException('inference_failed');
+    }
+    return GenerationResult(
+      text: text,
+      constrained: m?['constrained'] == true,
+      ms: (m?['ms'] as num?)?.toInt() ?? 0,
+    );
   }
 
   @override

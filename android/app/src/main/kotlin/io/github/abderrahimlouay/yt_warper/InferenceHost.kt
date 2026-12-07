@@ -10,10 +10,19 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.OpenableColumns
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Content
+import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.EmbeddingEngine
 import com.google.ai.edge.litertlm.EmbeddingEngineConfig
 import com.google.ai.edge.litertlm.EmbeddingOptions
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.InputData
+import com.google.ai.edge.litertlm.ModelInfo
+import com.google.ai.edge.litertlm.ResponseFormat
+import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.ThinkingConfig
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -21,14 +30,19 @@ import java.nio.ByteOrder
 import java.security.MessageDigest
 
 /**
- * On-device inference host for LiteRT-LM embedding models
- * (docs/LOCAL_AI_EVALUATION.md §5, ADR-009). Everything runs locally; the
+ * On-device inference host for LiteRT-LM embedding models and small LLMs
+ * (docs/LOCAL_AI_EVALUATION.md §5, §11, ADR-009, ADR-018). One model is
+ * loaded at a time. Everything runs locally; the
  * process has no network permission. Model files are user-imported into
  * app-private storage (ADR-010) and treated as untrusted.
  */
 object InferenceHost {
     private const val MAX_MODEL_BYTES = 4L * 1024 * 1024 * 1024
+    private const val LLM_MAX_TOKENS = 2048
+    private const val MAX_OUTPUT_TOKENS = 512
     private var engine: EmbeddingEngine? = null
+    private var llm: Engine? = null
+    private var llmThinking = false
     private var loadedPath: String? = null
 
     class Failure(val code: String, message: String) : Exception(message)
@@ -146,23 +160,64 @@ object InferenceHost {
         return file
     }
 
+    /**
+     * Reads the model type from the file's own metadata: "llm", "embedding"
+     * or "unknown". Never trusts the file name.
+     */
     @Synchronized
-    fun load(context: Context, path: String): Map<String, Any?> {
+    fun modelKind(context: Context, path: String): String {
         val file = requireInModels(context, path)
         if (!file.isFile) throw Failure("missing_file", "The model file is missing")
-        if (loadedPath == path && engine != null) return mapOf("loadMs" to 0L)
+        return try {
+            ModelInfo.from(file.path).use { info ->
+                when (info) {
+                    is ModelInfo.Llm -> "llm"
+                    is ModelInfo.Embedding -> "embedding"
+                    else -> "unknown"
+                }
+            }
+        } catch (e: UnsatisfiedLinkError) {
+            throw Failure("runtime_unavailable", "The AI runtime is not available on this device")
+        } catch (e: Exception) {
+            "unknown"
+        }
+    }
+
+    @Synchronized
+    fun load(context: Context, path: String, kind: String): Map<String, Any?> {
+        val file = requireInModels(context, path)
+        if (!file.isFile) throw Failure("missing_file", "The model file is missing")
+        if (loadedPath == path && (engine != null || llm != null)) return mapOf("loadMs" to 0L)
         unload()
         val start = System.nanoTime()
         try {
-            val e = EmbeddingEngine(
-                EmbeddingEngineConfig(
-                    modelPath = file.path,
-                    backend = Backend.CPU(),
-                    cacheDir = context.cacheDir.path,
-                ),
-            )
-            e.initialize()
-            engine = e
+            if (kind == "llm") {
+                llmThinking = try {
+                    ModelInfo.from(file.path).use { (it as? ModelInfo.Llm)?.supportsThinking() ?: false }
+                } catch (e: Exception) {
+                    false
+                }
+                val e = Engine(
+                    EngineConfig(
+                        modelPath = file.path,
+                        backend = Backend.CPU(),
+                        maxNumTokens = LLM_MAX_TOKENS,
+                        cacheDir = context.cacheDir.path,
+                    ),
+                )
+                e.initialize()
+                llm = e
+            } else {
+                val e = EmbeddingEngine(
+                    EmbeddingEngineConfig(
+                        modelPath = file.path,
+                        backend = Backend.CPU(),
+                        cacheDir = context.cacheDir.path,
+                    ),
+                )
+                e.initialize()
+                engine = e
+            }
             loadedPath = path
         } catch (e: UnsatisfiedLinkError) {
             throw Failure("runtime_unavailable", "The AI runtime is not available on this device")
@@ -202,13 +257,67 @@ object InferenceHost {
         return mapOf("dims" to dims, "count" to responses.size, "data" to buffer.array())
     }
 
+    /**
+     * One greedy, stateless generation: a fresh conversation with [system]
+     * as its instruction and [prompt] as the only user message. With a
+     * [schema], output is constrained to it when the runtime accepts the
+     * schema; otherwise the call is repeated unconstrained. The returned
+     * text is untrusted and validated in Dart; it is never logged.
+     */
+    @Synchronized
+    fun generate(system: String, prompt: String, schema: String?, maxOutputTokens: Int): Map<String, Any?> {
+        val e = llm ?: throw Failure("not_loaded", "No model is loaded")
+        val limit = maxOutputTokens.coerceIn(16, MAX_OUTPUT_TOKENS)
+        val start = System.nanoTime()
+        fun run(constrained: Boolean): String {
+            val config = ConversationConfig(
+                systemInstruction = Contents.of(system),
+                samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 1.0, seed = 0),
+                maxOutputToken = limit,
+                thinkingConfig = if (llmThinking) ThinkingConfig(false) else null,
+                enableResponseFormat = constrained,
+            )
+            return e.createConversation(config).use { conv ->
+                val reply = conv.sendMessage(
+                    prompt,
+                    responseFormat = if (constrained) ResponseFormat.json(schema!!) else null,
+                )
+                reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
+            }
+        }
+        var constrained = schema != null
+        val text = try {
+            try {
+                run(constrained)
+            } catch (t: Exception) {
+                if (!constrained) throw t
+                constrained = false
+                run(false)
+            }
+        } catch (t: OutOfMemoryError) {
+            throw Failure("out_of_memory", "Not enough memory")
+        } catch (t: Exception) {
+            throw Failure("inference_failed", "The model could not process the input")
+        }
+        return mapOf(
+            "text" to text,
+            "constrained" to constrained,
+            "ms" to (System.nanoTime() - start) / 1_000_000,
+        )
+    }
+
     @Synchronized
     fun unload() {
         try {
             engine?.close()
         } catch (_: Exception) {
         }
+        try {
+            llm?.close()
+        } catch (_: Exception) {
+        }
         engine = null
+        llm = null
         loadedPath = null
     }
 

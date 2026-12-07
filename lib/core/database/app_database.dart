@@ -141,7 +141,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'yt_warper'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -166,6 +166,11 @@ class AppDatabase extends _$AppDatabase {
         // v3 adds on-device models and embeddings.
         await m.createTable(schema.localModels);
         await m.createTable(schema.videoEmbeddings);
+      },
+      from3To4: (m, schema) async {
+        // v4 records the LLM compatibility test (Phase 4).
+        await m.addColumn(schema.localModels, schema.localModels.benchMs);
+        await m.addColumn(schema.localModels, schema.localModels.testCorrect);
       },
     ),
     beforeOpen: (details) async {

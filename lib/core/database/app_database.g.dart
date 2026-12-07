@@ -6639,6 +6639,28 @@ class $LocalModelsTable extends LocalModels
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _benchMsMeta = const VerificationMeta(
+    'benchMs',
+  );
+  @override
+  late final GeneratedColumn<int> benchMs = GeneratedColumn<int>(
+    'bench_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _testCorrectMeta = const VerificationMeta(
+    'testCorrect',
+  );
+  @override
+  late final GeneratedColumn<int> testCorrect = GeneratedColumn<int>(
+    'test_correct',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _importedAtMeta = const VerificationMeta(
     'importedAt',
   );
@@ -6667,6 +6689,8 @@ class $LocalModelsTable extends LocalModels
     outputDims,
     lastError,
     loadMs,
+    benchMs,
+    testCorrect,
     importedAt,
   ];
   @override
@@ -6791,6 +6815,21 @@ class $LocalModelsTable extends LocalModels
         loadMs.isAcceptableOrUnknown(data['load_ms']!, _loadMsMeta),
       );
     }
+    if (data.containsKey('bench_ms')) {
+      context.handle(
+        _benchMsMeta,
+        benchMs.isAcceptableOrUnknown(data['bench_ms']!, _benchMsMeta),
+      );
+    }
+    if (data.containsKey('test_correct')) {
+      context.handle(
+        _testCorrectMeta,
+        testCorrect.isAcceptableOrUnknown(
+          data['test_correct']!,
+          _testCorrectMeta,
+        ),
+      );
+    }
     if (data.containsKey('imported_at')) {
       context.handle(
         _importedAtMeta,
@@ -6868,6 +6907,14 @@ class $LocalModelsTable extends LocalModels
         DriftSqlType.int,
         data['${effectivePrefix}load_ms'],
       ),
+      benchMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bench_ms'],
+      ),
+      testCorrect: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}test_correct'],
+      ),
       importedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}imported_at'],
@@ -6884,7 +6931,7 @@ class $LocalModelsTable extends LocalModels
 class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
   final int id;
 
-  /// embedding (an LLM kind arrives in Phase 4)
+  /// embedding / llm, read from the file's metadata at import
   final String kind;
 
   /// litert-lm
@@ -6907,6 +6954,11 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
   final int outputDims;
   final String? lastError;
   final int? loadMs;
+
+  /// LLMs only (schema v4): latency of the synthetic test batch and how many
+  /// of its titles were answered as expected.
+  final int? benchMs;
+  final int? testCorrect;
   final int importedAt;
   const LocalModelRow({
     required this.id,
@@ -6924,6 +6976,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
     required this.outputDims,
     this.lastError,
     this.loadMs,
+    this.benchMs,
+    this.testCorrect,
     required this.importedAt,
   });
   @override
@@ -6951,6 +7005,12 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
     }
     if (!nullToAbsent || loadMs != null) {
       map['load_ms'] = Variable<int>(loadMs);
+    }
+    if (!nullToAbsent || benchMs != null) {
+      map['bench_ms'] = Variable<int>(benchMs);
+    }
+    if (!nullToAbsent || testCorrect != null) {
+      map['test_correct'] = Variable<int>(testCorrect);
     }
     map['imported_at'] = Variable<int>(importedAt);
     return map;
@@ -6981,6 +7041,12 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
       loadMs: loadMs == null && nullToAbsent
           ? const Value.absent()
           : Value(loadMs),
+      benchMs: benchMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(benchMs),
+      testCorrect: testCorrect == null && nullToAbsent
+          ? const Value.absent()
+          : Value(testCorrect),
       importedAt: Value(importedAt),
     );
   }
@@ -7008,6 +7074,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
       outputDims: serializer.fromJson<int>(json['outputDims']),
       lastError: serializer.fromJson<String?>(json['lastError']),
       loadMs: serializer.fromJson<int?>(json['loadMs']),
+      benchMs: serializer.fromJson<int?>(json['benchMs']),
+      testCorrect: serializer.fromJson<int?>(json['testCorrect']),
       importedAt: serializer.fromJson<int>(json['importedAt']),
     );
   }
@@ -7030,6 +7098,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
       'outputDims': serializer.toJson<int>(outputDims),
       'lastError': serializer.toJson<String?>(lastError),
       'loadMs': serializer.toJson<int?>(loadMs),
+      'benchMs': serializer.toJson<int?>(benchMs),
+      'testCorrect': serializer.toJson<int?>(testCorrect),
       'importedAt': serializer.toJson<int>(importedAt),
     };
   }
@@ -7050,6 +7120,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
     int? outputDims,
     Value<String?> lastError = const Value.absent(),
     Value<int?> loadMs = const Value.absent(),
+    Value<int?> benchMs = const Value.absent(),
+    Value<int?> testCorrect = const Value.absent(),
     int? importedAt,
   }) => LocalModelRow(
     id: id ?? this.id,
@@ -7067,6 +7139,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
     outputDims: outputDims ?? this.outputDims,
     lastError: lastError.present ? lastError.value : this.lastError,
     loadMs: loadMs.present ? loadMs.value : this.loadMs,
+    benchMs: benchMs.present ? benchMs.value : this.benchMs,
+    testCorrect: testCorrect.present ? testCorrect.value : this.testCorrect,
     importedAt: importedAt ?? this.importedAt,
   );
   LocalModelRow copyWithCompanion(LocalModelsCompanion data) {
@@ -7094,6 +7168,10 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
           : this.outputDims,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
       loadMs: data.loadMs.present ? data.loadMs.value : this.loadMs,
+      benchMs: data.benchMs.present ? data.benchMs.value : this.benchMs,
+      testCorrect: data.testCorrect.present
+          ? data.testCorrect.value
+          : this.testCorrect,
       importedAt: data.importedAt.present
           ? data.importedAt.value
           : this.importedAt,
@@ -7118,6 +7196,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
           ..write('outputDims: $outputDims, ')
           ..write('lastError: $lastError, ')
           ..write('loadMs: $loadMs, ')
+          ..write('benchMs: $benchMs, ')
+          ..write('testCorrect: $testCorrect, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
@@ -7140,6 +7220,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
     outputDims,
     lastError,
     loadMs,
+    benchMs,
+    testCorrect,
     importedAt,
   );
   @override
@@ -7161,6 +7243,8 @@ class LocalModelRow extends DataClass implements Insertable<LocalModelRow> {
           other.outputDims == this.outputDims &&
           other.lastError == this.lastError &&
           other.loadMs == this.loadMs &&
+          other.benchMs == this.benchMs &&
+          other.testCorrect == this.testCorrect &&
           other.importedAt == this.importedAt);
 }
 
@@ -7180,6 +7264,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
   final Value<int> outputDims;
   final Value<String?> lastError;
   final Value<int?> loadMs;
+  final Value<int?> benchMs;
+  final Value<int?> testCorrect;
   final Value<int> importedAt;
   const LocalModelsCompanion({
     this.id = const Value.absent(),
@@ -7197,6 +7283,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
     this.outputDims = const Value.absent(),
     this.lastError = const Value.absent(),
     this.loadMs = const Value.absent(),
+    this.benchMs = const Value.absent(),
+    this.testCorrect = const Value.absent(),
     this.importedAt = const Value.absent(),
   });
   LocalModelsCompanion.insert({
@@ -7215,6 +7303,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
     this.outputDims = const Value.absent(),
     this.lastError = const Value.absent(),
     this.loadMs = const Value.absent(),
+    this.benchMs = const Value.absent(),
+    this.testCorrect = const Value.absent(),
     required int importedAt,
   }) : kind = Value(kind),
        runtime = Value(runtime),
@@ -7240,6 +7330,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
     Expression<int>? outputDims,
     Expression<String>? lastError,
     Expression<int>? loadMs,
+    Expression<int>? benchMs,
+    Expression<int>? testCorrect,
     Expression<int>? importedAt,
   }) {
     return RawValuesInsertable({
@@ -7259,6 +7351,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
       if (outputDims != null) 'output_dims': outputDims,
       if (lastError != null) 'last_error': lastError,
       if (loadMs != null) 'load_ms': loadMs,
+      if (benchMs != null) 'bench_ms': benchMs,
+      if (testCorrect != null) 'test_correct': testCorrect,
       if (importedAt != null) 'imported_at': importedAt,
     });
   }
@@ -7279,6 +7373,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
     Value<int>? outputDims,
     Value<String?>? lastError,
     Value<int?>? loadMs,
+    Value<int?>? benchMs,
+    Value<int?>? testCorrect,
     Value<int>? importedAt,
   }) {
     return LocalModelsCompanion(
@@ -7297,6 +7393,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
       outputDims: outputDims ?? this.outputDims,
       lastError: lastError ?? this.lastError,
       loadMs: loadMs ?? this.loadMs,
+      benchMs: benchMs ?? this.benchMs,
+      testCorrect: testCorrect ?? this.testCorrect,
       importedAt: importedAt ?? this.importedAt,
     );
   }
@@ -7349,6 +7447,12 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
     if (loadMs.present) {
       map['load_ms'] = Variable<int>(loadMs.value);
     }
+    if (benchMs.present) {
+      map['bench_ms'] = Variable<int>(benchMs.value);
+    }
+    if (testCorrect.present) {
+      map['test_correct'] = Variable<int>(testCorrect.value);
+    }
     if (importedAt.present) {
       map['imported_at'] = Variable<int>(importedAt.value);
     }
@@ -7373,6 +7477,8 @@ class LocalModelsCompanion extends UpdateCompanion<LocalModelRow> {
           ..write('outputDims: $outputDims, ')
           ..write('lastError: $lastError, ')
           ..write('loadMs: $loadMs, ')
+          ..write('benchMs: $benchMs, ')
+          ..write('testCorrect: $testCorrect, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
@@ -14988,6 +15094,8 @@ typedef $$LocalModelsTableCreateCompanionBuilder =
       Value<int> outputDims,
       Value<String?> lastError,
       Value<int?> loadMs,
+      Value<int?> benchMs,
+      Value<int?> testCorrect,
       required int importedAt,
     });
 typedef $$LocalModelsTableUpdateCompanionBuilder =
@@ -15007,6 +15115,8 @@ typedef $$LocalModelsTableUpdateCompanionBuilder =
       Value<int> outputDims,
       Value<String?> lastError,
       Value<int?> loadMs,
+      Value<int?> benchMs,
+      Value<int?> testCorrect,
       Value<int> importedAt,
     });
 
@@ -15116,6 +15226,16 @@ class $$LocalModelsTableFilterComposer
 
   ColumnFilters<int> get loadMs => $composableBuilder(
     column: $table.loadMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get benchMs => $composableBuilder(
+    column: $table.benchMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get testCorrect => $composableBuilder(
+    column: $table.testCorrect,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15234,6 +15354,16 @@ class $$LocalModelsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get benchMs => $composableBuilder(
+    column: $table.benchMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get testCorrect => $composableBuilder(
+    column: $table.testCorrect,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get importedAt => $composableBuilder(
     column: $table.importedAt,
     builder: (column) => ColumnOrderings(column),
@@ -15301,6 +15431,14 @@ class $$LocalModelsTableAnnotationComposer
 
   GeneratedColumn<int> get loadMs =>
       $composableBuilder(column: $table.loadMs, builder: (column) => column);
+
+  GeneratedColumn<int> get benchMs =>
+      $composableBuilder(column: $table.benchMs, builder: (column) => column);
+
+  GeneratedColumn<int> get testCorrect => $composableBuilder(
+    column: $table.testCorrect,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get importedAt => $composableBuilder(
     column: $table.importedAt,
@@ -15376,6 +15514,8 @@ class $$LocalModelsTableTableManager
                 Value<int> outputDims = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 Value<int?> loadMs = const Value.absent(),
+                Value<int?> benchMs = const Value.absent(),
+                Value<int?> testCorrect = const Value.absent(),
                 Value<int> importedAt = const Value.absent(),
               }) => LocalModelsCompanion(
                 id: id,
@@ -15393,6 +15533,8 @@ class $$LocalModelsTableTableManager
                 outputDims: outputDims,
                 lastError: lastError,
                 loadMs: loadMs,
+                benchMs: benchMs,
+                testCorrect: testCorrect,
                 importedAt: importedAt,
               ),
           createCompanionCallback:
@@ -15412,6 +15554,8 @@ class $$LocalModelsTableTableManager
                 Value<int> outputDims = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 Value<int?> loadMs = const Value.absent(),
+                Value<int?> benchMs = const Value.absent(),
+                Value<int?> testCorrect = const Value.absent(),
                 required int importedAt,
               }) => LocalModelsCompanion.insert(
                 id: id,
@@ -15429,6 +15573,8 @@ class $$LocalModelsTableTableManager
                 outputDims: outputDims,
                 lastError: lastError,
                 loadMs: loadMs,
+                benchMs: benchMs,
+                testCorrect: testCorrect,
                 importedAt: importedAt,
               ),
           withReferenceMapper: (p0) => p0

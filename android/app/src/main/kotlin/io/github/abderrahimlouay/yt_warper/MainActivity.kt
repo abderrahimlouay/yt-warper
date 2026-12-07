@@ -43,8 +43,23 @@ class MainActivity : FlutterActivity() {
                 "capabilities" -> result.success(InferenceHost.capabilities(this))
                 "systemState" -> result.success(InferenceHost.systemState(this))
                 "pickModel" -> pickModel(result)
+                "modelKind" -> runInference(result) {
+                    InferenceHost.modelKind(this, call.argument<String>("path") ?: "")
+                }
                 "load" -> runInference(result) {
-                    InferenceHost.load(this, call.argument<String>("path") ?: "")
+                    InferenceHost.load(
+                        this,
+                        call.argument<String>("path") ?: "",
+                        call.argument<String>("kind") ?: "embedding",
+                    )
+                }
+                "generate" -> runInference(result) {
+                    InferenceHost.generate(
+                        call.argument<String>("system") ?: "",
+                        call.argument<String>("prompt") ?: "",
+                        call.argument<String>("schema"),
+                        call.argument<Int>("maxOutputTokens") ?: 256,
+                    )
                 }
                 "embed" -> runInference(result) {
                     InferenceHost.embed(

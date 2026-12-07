@@ -21,12 +21,19 @@ class AiSettingsScreen extends ConsumerWidget {
 
   Future<void> _import(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final engine = ref.read(localInferenceEngineProvider);
     try {
-      final file = await ref
-          .read(localInferenceEngineProvider)
-          .importModelFile();
+      final file = await engine.importModelFile();
       if (file == null) return;
-      final id = await ref.read(appDatabaseProvider).addModel(file);
+      // The kind comes from the file's metadata, never from its name.
+      final kind = await engine.modelKind(file.path);
+      if (kind == ModelKind.unknown) {
+        await engine.deleteModelFile(file.path).catchError((Object _) => false);
+        throw const InferenceException('unknown_kind');
+      }
+      final id = await ref
+          .read(appDatabaseProvider)
+          .addModel(file, kind: kind.name);
       final model =
           await (ref
                   .read(appDatabaseProvider)
@@ -46,7 +53,6 @@ class AiSettingsScreen extends ConsumerWidget {
     final models = ref.watch(modelsProvider).value ?? const <LocalModelRow>[];
     final job = ref.watch(aiJobProvider);
     final busy = ref.read(aiJobProvider.notifier).busy;
-    const rec = recommendedEmbeddingModel;
 
     return Scaffold(
       appBar: AppBar(title: const Text('On-device AI')),
@@ -54,10 +60,10 @@ class AiSettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Optional. A small AI model running on this phone can find topics '
-            'for videos whose titles were too vague for the built-in rules, '
-            'by comparing them with your other videos. It works offline; '
-            'nothing is sent anywhere, and the app never downloads models.',
+            'Optional. Small AI models running on this phone can find topics '
+            'for videos whose titles were too vague for the built-in rules. '
+            'They work offline; nothing is sent anywhere, and the app never '
+            'downloads models. You can use either model, or both.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
@@ -73,45 +79,31 @@ class AiSettingsScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Recommended model', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Text('${rec.name} · ${_mb(rec.sizeBytes)} · ${rec.license}'),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '1. On a computer or in your browser, open the page below '
-                    'and download the file named below.\n'
-                    '2. Copy it to this phone if needed.\n'
-                    '3. Tap "Import model file" and choose it.',
-                  ),
-                  const SizedBox(height: 8),
-                  SelectableText(rec.source, style: theme.textTheme.bodySmall),
-                  SelectableText(
-                    'File: ${rec.fileName}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  SelectableText(
-                    'SHA-256: ${rec.sha256}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  if (caps != null && caps.totalRamMb > 0) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      'This phone: ${formatCount(context, caps.totalRamMb)} MB '
-                      'RAM, ${formatCount(context, caps.freeStorageMb)} MB '
-                      'free storage.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ],
+          const _RecommendedCard(
+            model: recommendedEmbeddingModel,
+            title: 'Topic model (recommended first)',
+            blurb:
+                'Compares each title with your other videos. Fast: a few '
+                'thousand titles take a quarter of an hour.',
+          ),
+          const _RecommendedCard(
+            model: recommendedLlmModel,
+            title: 'Language model (optional)',
+            blurb:
+                'Reads titles that are still without a topic and can write a '
+                'short summary of a Wrapped. Large and slow: best on phones '
+                'with 6 GB of memory or more, ideally while charging.',
+          ),
+          if (caps != null && caps.totalRamMb > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Text(
+                'This phone: ${formatCount(context, caps.totalRamMb)} MB '
+                'RAM, ${formatCount(context, caps.freeStorageMb)} MB free '
+                'storage.',
+                style: theme.textTheme.bodySmall,
               ),
             ),
-          ),
           const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: busy || (caps != null && !caps.runtimeSupported)
@@ -124,6 +116,55 @@ class AiSettingsScreen extends ConsumerWidget {
           _JobCard(state: job),
           for (final m in models) _ModelCard(model: m),
         ],
+      ),
+    );
+  }
+}
+
+class _RecommendedCard extends StatelessWidget {
+  const _RecommendedCard({
+    required this.model,
+    required this.title,
+    required this.blurb,
+  });
+
+  final KnownModel model;
+  final String title;
+  final String blurb;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text('${model.name} · ${_mb(model.sizeBytes)} · ${model.license}'),
+            const SizedBox(height: 4),
+            Text(blurb, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            const Text(
+              '1. On a computer or in your browser, open the page below and '
+              'download the file named below.\n'
+              '2. Copy it to this phone if needed.\n'
+              '3. Tap "Import model file" and choose it.',
+            ),
+            const SizedBox(height: 8),
+            SelectableText(model.source, style: theme.textTheme.bodySmall),
+            SelectableText(
+              'File: ${model.fileName}',
+              style: theme.textTheme.bodySmall,
+            ),
+            SelectableText(
+              'SHA-256: ${model.sha256}',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -162,6 +203,29 @@ class _JobCard extends ConsumerWidget {
           ),
         ],
       ),
+      AiAsking(:final done, :final total, :final stopping) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Language model: ${formatCount(context, done)} of '
+            '${formatCount(context, total)} titles without a topic',
+          ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(value: total == 0 ? null : done / total),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: stopping ? null : job.stop,
+              child: Text(stopping ? 'Stopping…' : 'Stop'),
+            ),
+          ),
+        ],
+      ),
+      AiSummarizing() => const ListTile(
+        leading: CircularProgressIndicator(),
+        title: Text('Writing a summary…'),
+      ),
       AiClassifying() => const ListTile(
         leading: CircularProgressIndicator(),
         title: Text('Finding topics from similar videos…'),
@@ -178,24 +242,31 @@ class _JobCard extends ConsumerWidget {
         leading: Icon(Icons.error_outline, color: theme.colorScheme.error),
         title: Text(message),
       ),
-      AiIdle(:final lastClassified, :final lastEmbedded) => ListTile(
-        leading: const Icon(Icons.auto_awesome_outlined),
-        title: Text(
-          lastClassified == null
-              ? 'Ready'
-              : 'Done: the model found a topic for '
-                    '${countNoun(context, lastClassified, 'video')}',
+      AiIdle(:final lastClassified, :final lastEmbedded, :final lastAsked) =>
+        ListTile(
+          leading: const Icon(Icons.auto_awesome_outlined),
+          title: Text(
+            lastClassified == null && lastAsked == null
+                ? 'Ready'
+                : [
+                    if (lastClassified != null)
+                      'Topic model: a topic for '
+                          '${countNoun(context, lastClassified, 'video')}',
+                    if (lastAsked != null)
+                      'Language model: ${countNoun(context, lastAsked, 'new topic')}',
+                  ].join('\n'),
+          ),
+          subtitle: lastEmbedded == null
+              ? null
+              : Text(
+                  '${countNoun(context, lastEmbedded, 'title')} read by the '
+                  'topic model this time',
+                ),
+          trailing: TextButton(
+            onPressed: () => unawaited(job.run()),
+            child: const Text('Run'),
+          ),
         ),
-        subtitle: lastEmbedded == null
-            ? null
-            : Text(
-                '${countNoun(context, lastEmbedded, 'title')} read this time',
-              ),
-        trailing: TextButton(
-          onPressed: () => unawaited(job.run()),
-          child: const Text('Run'),
-        ),
-      ),
     };
     return Card(
       child: Padding(padding: const EdgeInsets.all(12), child: content),
@@ -224,11 +295,17 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
     final busy = job.busy;
     final recognized = m.recognizedAs != null;
     final compatible = m.status == 'compatible';
-    final count = ref.watch(embeddingCountProvider(m.id)).value ?? 0;
+    final llm = m.kind == 'llm';
+    final count = llm ? 0 : ref.watch(embeddingCountProvider(m.id)).value ?? 0;
+    String secs(int ms) => (ms / 1000).toStringAsFixed(1);
     final statusText = switch (m.status) {
+      'compatible' when llm =>
+        'Works on this phone'
+            '${m.loadMs == null ? '' : ' (loads in ${secs(m.loadMs!)} s)'}'
+            '${m.benchMs == null ? '' : '. Test: 8 titles in ${secs(m.benchMs!)} s, ${m.testCorrect ?? 0} of 8 as expected.'}',
       'compatible' =>
         'Works on this phone'
-            '${m.loadMs == null ? '' : ' (loads in ${(m.loadMs! / 1000).toStringAsFixed(1)} s)'}',
+            '${m.loadMs == null ? '' : ' (loads in ${secs(m.loadMs!)} s)'}',
       'incompatible' =>
         m.lastError == 'crashed'
             ? 'The app closed while loading this model; it was disabled.'
@@ -273,6 +350,10 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(m.displayName, style: theme.textTheme.titleMedium),
+            Text(
+              llm ? 'Language model' : 'Topic model (embeddings)',
+              style: theme.textTheme.labelMedium,
+            ),
             const SizedBox(height: 4),
             Text(
               '${_mb(m.sizeBytes)} · SHA-256 ${m.sha256.substring(0, 12)}…',
@@ -302,7 +383,7 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
             ),
             const SizedBox(height: 8),
             Text(statusText),
-            if (compatible)
+            if (compatible && !llm)
               Text(
                 '${countNoun(context, count, 'video')} read so far',
                 style: theme.textTheme.bodySmall,
