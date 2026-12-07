@@ -28,6 +28,10 @@ android {
             // A dedicated release keystore is set up before any distribution
             // (docs/DEVELOPMENT_SETUP.md §4).
             signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -49,7 +53,15 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     // On-device embeddings (Phase 3, ADR-009). Apache-2.0; no permissions;
     // ships arm64-v8a and x86_64 native code only. Models are user-imported.
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    // litert-api pulls in Google Play's ai-delivery (Play-hosted model
+    // download, with Play Services and WorkManager). The app never downloads
+    // models (ADR-002), and WorkManager's stripped database crashed release
+    // builds at startup, so that whole chain is excluded.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1") {
+        exclude(group = "com.google.android.play")
+        exclude(group = "com.google.android.gms")
+        exclude(group = "androidx.work")
+    }
 }
 
 // ---------------------------------------------------------------------------

@@ -50,7 +50,14 @@ if ! grep -q 'dataExtractionRules' <<<"$TREE"; then
   status=1
 fi
 
+# No Play model delivery / WorkManager components (ADR-002; they arrive
+# transitively through LiteRT and are excluded in android/app/build.gradle.kts).
+if grep -qE 'androidx\.work\.|com\.google\.android\.play\.' <<<"$TREE"; then
+  echo "FAIL: WorkManager or Play delivery components in the manifest" >&2
+  status=1
+fi
+
 if [[ $status -eq 0 ]]; then
-  echo "PASS: no network permissions; backup disabled; data extraction rules present."
+  echo "PASS: no network permissions; backup disabled; data extraction rules present; no Play delivery/WorkManager."
 fi
 exit $status

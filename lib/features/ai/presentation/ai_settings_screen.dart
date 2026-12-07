@@ -183,8 +183,8 @@ class _JobCard extends ConsumerWidget {
         title: Text(
           lastClassified == null
               ? 'Ready'
-              : 'Done: ${countNoun(context, lastClassified, 'more video')} '
-                    'got a topic',
+              : 'Done: the model found a topic for '
+                    '${countNoun(context, lastClassified, 'video')}',
         ),
         subtitle: lastEmbedded == null
             ? null

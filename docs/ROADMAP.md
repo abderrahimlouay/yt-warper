@@ -82,7 +82,7 @@ DoD: TESTING_STRATEGY §4 and §6 (rules plus validator), §7 (full airplane-mod
 
 ## Phase 3 — Local embeddings (Release 2)
 
-**Status (2026-12-07):** implemented: LiteRT-LM 0.20.1 bridge, model import with SHA-256, compatibility test with crash guard, schema v3 (models, embeddings) with migration tests, resumable resource-aware embedding job, neighbour-vote topics, similar videos, Settings → On-device AI, reset removes model files. 118 tests pass. Pending: on-device run with the real model, and benchmarks on the Pixel 6a.
+**Status (2026-12-07):** implemented: LiteRT-LM 0.20.1 bridge, model import with SHA-256, compatibility test with crash guard, schema v3 (models, embeddings) with migration tests, resumable resource-aware embedding job, neighbour-vote topics, similar videos, Settings → On-device AI, reset removes model files. 118 tests pass. Verified on the Pixel 6a with the real model on 5,392 videos (BENCHMARKS.md): loads in 1.3 s, ≈ 5.3 titles/s, 1,388 videos gained a topic, no thermal pause. Pending: a 100k-video run, cluster-based topic suggestions.
 
 - Kotlin LiteRT-LM bridge (Pigeon), `LocalInferenceEngine`, capability probe.
 - Model import (SAF copy, SHA-256, license acknowledgement, compatibility test).

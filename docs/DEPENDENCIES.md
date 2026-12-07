@@ -22,8 +22,11 @@ Checked: 2026-12-07.
 | `androidx.core:core` (Android) | 1.13.1 | Apache-2.0 | Google; already resolved transitively through the Flutter embedding, declared explicitly to compile `FileProvider` | None | None | Sharing a Wrapped card image |
 | `com.google.ai.edge.litertlm:litertlm-android` (Android) | 0.20.1 | Apache-2.0 | Google (official Kotlin API, stable) | None (AAR manifest) | No `java.net` use found in classes; native strings contain only JSON-schema and compiler URLs | On-device embeddings (ADR-009) |
 | ↳ LiteRT / LiteRT GPU, Gson, kotlin-reflect, kotlinx-coroutines-android | 2.4.1 / 2.4.1, 2.14.0, 2.4.0, 1.11.0 | Apache-2.0 | transitive | None (merged release manifest check passes) | — | |
+| ↳ **Excluded:** `com.google.android.play:ai-delivery` 0.1.1-alpha01 (via `litert-api`), with `asset-delivery`, `core-common`, `play-services-basement/tasks` and `androidx.work:work-runtime` | — | — | transitive | WorkManager adds startup init and services | Play-hosted model download | Excluded in `android/app/build.gradle.kts` (2026-12-07). It is an in-app model-download path (forbidden by ADR-002), and R8 stripped WorkManager's Room database, so release builds crashed at startup. Not needed for local file loading; verified on Pixel 6a. |
 | `crypto` | 3.0.8 | BSD-3-Clause (Dart authors) | Official | None | None | SHA-256 event keys |
 | `path` | 1.9.1 | BSD-3-Clause (Dart authors) | Official | None | None | |
+
+R8 keep rules for LiteRT-LM's JNI-referenced classes live in `android/app/proguard-rules.pro`; without them the first embedding call aborts (`ClassNotFoundException: InputData$Text`).
 
 ## Development only
 

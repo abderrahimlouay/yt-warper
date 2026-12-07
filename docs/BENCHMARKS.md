@@ -30,3 +30,23 @@ The release APK grew to 60.2 MB (all ABIs) with Phase 2.
 ## APK size (Phase 3)
 
 Universal release APK: 112.8 MB. Per ABI (`--split-per-abi`): arm64-v8a 41.9 MB, armeabi-v7a 25.6 MB, x86_64 47.4 MB. Most of the growth is LiteRT-LM and LiteRT native libraries (arm64-v8a and x86_64 only).
+
+## On-device embeddings (Phase 3), Pixel 6a, 2026-12-07
+
+Model: EmbeddingGemma 2 Text 270M (`.litertlm`, 157 MB, SHA-256 verified), CPU backend, 256-dim output, batches of 16. Library: the user's own import (5,392 distinct YouTube videos). Only counts were recorded; no titles were logged.
+
+| Measure | Result |
+|---|---|
+| Model load (compatibility test) | 1.3 s |
+| Embedding job, 5,392 titles | ≈ 1,010 s (≈ 5.3 titles/s) |
+| Neighbour-vote classification (isolate) | a few seconds after embedding |
+| Videos given a topic by the embedding tier | 1,388 |
+| App memory (TOTAL PSS) during the job | 516–537 MB, flat; 207 MB afterwards (model unloaded) |
+| Thermal status | 0 → 1 (light); never reached the pause threshold (3) |
+| Battery temperature | 30.5 °C → 36.0 °C |
+| Battery | 43 % → 41 % (USB connected, not charging enough to count) |
+| Second run | 0 titles re-embedded (cache hit), ≈ 10 s |
+
+Not yet measured: a 100k-video library (expected ≈ 5 h at this rate, so the job's pause/resume matters), and GPU backend.
+
+Bugs found by this run, both fixed: (1) release builds crashed at startup because LiteRT's transitive Play model-delivery chain (with WorkManager) was stripped by R8; the chain is now excluded (DEPENDENCIES.md). (2) R8 renamed LiteRT-LM classes looked up over JNI; keep rules added in `android/app/proguard-rules.pro`. The crash guard correctly disabled the model after crash (2).
