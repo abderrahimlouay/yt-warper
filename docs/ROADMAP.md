@@ -30,7 +30,7 @@ DoD: an empty app builds as a release APK; CI shows the manifest check and socke
 - [x] Release manifest removes network permissions; Gradle merged-manifest check, verified to fail when the removal is bypassed and to pass when it strips an injected permission
 - [x] `tool/checks/check_apk_permissions.sh`: release APK has no network permissions, `allowBackup=false`, data extraction rules present
 - [x] Backup rules; `docs/DEPENDENCIES.md`; GitHub Actions CI workflow
-- [ ] CI run green on GitHub (after push)
+- [x] CI run green on GitHub (run 47803579052, 2026-12-07)
 - [ ] On-device checks: socket test and a visual check of Settings → Privacy on a phone or emulator (no device yet)
 - [ ] `qa` build type: deferred (see ADR-002 note)
 

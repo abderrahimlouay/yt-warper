@@ -40,6 +40,6 @@ Checked: 2026-12-07.
 
 | Action | Version | Notes |
 |---|---|---|
-| `actions/checkout` | v4 | GitHub official |
-| `actions/setup-java` | v4 | GitHub official, Temurin 21 |
+| `actions/checkout` | v7 | GitHub official, Node 24 |
+| `actions/setup-java` | v6 | GitHub official, Node 24, Temurin 21 |
 | Flutter SDK | `git clone` of tag 3.50.2 | Avoids a third-party setup action |
