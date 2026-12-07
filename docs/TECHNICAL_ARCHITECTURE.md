@@ -37,7 +37,7 @@ flowchart TB
 
 | Layer | Responsibility | Must not |
 |---|---|---|
-| Presentation | Widgets, navigation (go_router — version to verify), theming, charts | Run SQL, parse files, call native code directly |
+| Presentation | Widgets, navigation (built-in `Navigator` + `NavigationBar`; `go_router` only if deep links are needed), theming, charts | Run SQL, parse files, call native code directly |
 | State | Riverpod notifiers exposing immutable view state; cancellation of jobs | Contain business rules |
 | Domain | Analytics formulas, classification orchestration, taxonomy, validation of AI output, dedup key derivation | Import Flutter or platform packages (pure Dart → fast unit tests) |
 | Data | Drift DAOs, repositories, the streaming parser, file I/O, model file management | Expose Drift types to UI |
@@ -93,7 +93,7 @@ Dependency rule: each dependency gets an entry in `docs/DEPENDENCIES.md` (create
 
 ## 6. Offline behaviour
 
-- The release manifest has no `INTERNET` permission (ADR-002). Flutter's default project template is understood to declare `INTERNET` only in the `debug` and `profile` manifests, for hot reload and DevTools. This is **to verify in Phase 0** against the generated project; the merged-manifest check makes the guarantee independent of it. Any plugin that adds it to the merged release manifest is removed with `tools:node="remove"`, and a Gradle check fails the build if the merged release manifest contains it.
+- The release manifest has no `INTERNET` permission (ADR-002). Flutter's project template declares `INTERNET` only in the `debug` and `profile` manifests, for hot reload and DevTools (**verified** in the generated project, Flutter 3.50.2). The merged-manifest check makes the guarantee independent of this. Any plugin that adds it to the merged release manifest is removed with `tools:node="remove"`, and a Gradle check fails the build if the merged release manifest contains it.
 - No code path depends on connectivity. No connectivity checks exist.
 - External intents (open YouTube link, open Takeout page, share image) hand data to other apps only on explicit user action. These are documented in PRIVACY_AND_SECURITY §6.
 

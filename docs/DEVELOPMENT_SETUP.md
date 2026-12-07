@@ -30,10 +30,11 @@ Initially observed (2026-12-07): OpenJDK 21 only; no Flutter, Dart, or Android S
 |---|---|---|
 | debug | yes (Flutter tooling) | Development, hot reload |
 | profile | yes (Flutter tooling) | Performance profiling |
-| **qa** | **no** (release manifest) | Instrumented privacy tests, airplane-mode runs |
-| release | **no** | Distribution |
+| release | **no** (removed in `src/release/AndroidManifest.xml`, checked by Gradle and `tool/checks/check_apk_permissions.sh`) | Distribution, airplane-mode runs |
 
-Whether Flutter's tooling supports a custom `qa` build type cleanly, or a release build with test hooks is needed instead, is to be validated in Phase 0.
+A `qa` build type (release manifest, debuggable) is **deferred**: the Flutter Gradle plugin derives the build mode from the build type, so a debuggable custom type would compile in debug mode. Release builds are verified by the static checks plus the in-app privacy status.
+
+Useful commands: `flutter analyze`, `flutter test`, `flutter build apk --release` (add `--split-per-abi` for smaller per-device APKs), and `bash tool/checks/check_apk_permissions.sh`.
 
 ## 4. Distribution
 Sideloaded APK/AAB signed with a local keystore for personal use. If Play Store distribution is ever wanted, the Data safety form would declare "no data collected or shared", which matches the no-INTERNET design. This is out of the current scope.

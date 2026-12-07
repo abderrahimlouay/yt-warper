@@ -1,7 +1,7 @@
 # yt-warper — Documentation
 
 **Project:** Personal, fully local YouTube Wrapped for Android.
-**Status:** Documentation phase — awaiting review. **No application code exists, and none may be written until the user explicitly approves this documentation.**
+**Status:** Documentation approved by the user on 2026-12-07 ("could we start building the project"). **Phase 0 (foundations) in progress.** Later phases still require their own go-ahead.
 **Documentation date:** 2026-12-07 (all "checked" dates below refer to this date unless stated otherwise).
 
 ## 1. Summary
@@ -34,7 +34,8 @@ Hard constraints (see [DECISIONS.md](DECISIONS.md) ADR-001, ADR-002):
 | 13 | [DECISIONS.md](DECISIONS.md) | Architecture Decision Records |
 | 14 | [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) | Questions that need user input, with defaults |
 | — | [GLOSSARY.md](GLOSSARY.md) | Terms used consistently across documents |
-| — | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) | Toolchain and repository structure proposal |
+| — | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) | Toolchain and repository structure |
+| — | [DEPENDENCIES.md](DEPENDENCIES.md) | Reviewed dependencies: versions, licenses, permissions, networking |
 | — | [CLAUDE_MD_PROPOSAL.md](CLAUDE_MD_PROPOSAL.md) | Proposed root `CLAUDE.md` |
 | — | [CLAUDE_SKILLS_PROPOSAL.md](CLAUDE_SKILLS_PROPOSAL.md) | Proposed project-local Claude Code skills and Flutter tooling |
 
@@ -50,19 +51,19 @@ Hard constraints (see [DECISIONS.md](DECISIONS.md) ADR-001, ADR-002):
 | ADR | Decision | Status |
 |-----|----------|--------|
 | 001 | Strictly local: no network, no backend, no remote AI | Accepted (user requirement) |
-| 002 | Release build omits `INTERNET` permission; enforced by a build check | Proposed |
-| 003 | Flutter + Material 3, Android only | Proposed |
-| 004 | Drift (SQLite) for persistence | Proposed |
-| 005 | Riverpod for state management | Proposed |
-| 006 | Takeout JSON as MVP source; HTML parsing deferred | Proposed |
-| 007 | Watch event ≠ video; idempotent import via deterministic event key | Proposed |
-| 008 | Tiered AI: rules (always) → local embeddings (optional) → local LLM (optional, later) | Proposed |
-| 009 | LiteRT-LM via a thin first-party Kotlin bridge as primary inference runtime | Proposed |
+| 002 | Release build omits `INTERNET` permission; enforced by a build check | Accepted |
+| 003 | Flutter + Material 3, Android only | Accepted |
+| 004 | Drift (SQLite) for persistence | Accepted |
+| 005 | Riverpod for state management | Accepted |
+| 006 | Takeout JSON as MVP source; HTML parsing deferred | Accepted |
+| 007 | Watch event ≠ video; idempotent import via deterministic event key | Accepted |
+| 008 | Tiered AI: rules (always) → local embeddings (optional) → local LLM (optional, later) | Accepted |
+| 009 | LiteRT-LM via a thin first-party Kotlin bridge as primary inference runtime | Accepted |
 | 010 | Models are user-imported files only; never downloaded by the app | Accepted (user requirement) |
-| 011 | No thumbnails or remote metadata enrichment | Proposed |
-| 012 | No database encryption in MVP; rely on Android FBE + sandbox; revisit | Proposed |
-| 013 | Navigation: four destinations (Overview, History, Interests, Wrapped) | Proposed |
-| 014 | Ads excluded and YouTube Music separated from default metrics | Proposed |
+| 011 | No thumbnails or remote metadata enrichment | Accepted |
+| 012 | No database encryption in MVP; rely on Android FBE + sandbox; revisit | Accepted |
+| 013 | Navigation: four destinations (Overview, History, Interests, Wrapped) | Accepted |
+| 014 | Ads excluded and YouTube Music separated from default metrics | Accepted |
 
 ## 5. Open questions (summary)
 

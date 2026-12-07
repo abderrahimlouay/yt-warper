@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Official Flutter SDK from its own repository, pinned to the same
+      # release used locally (docs/DEVELOPMENT_SETUP.md §1).
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Flutter config
+        run: |
+          flutter --disable-analytics
+          flutter config --no-enable-web --no-enable-linux-desktop --no-enable-macos-desktop --no-enable-windows-desktop --no-enable-ios
+          flutter --version
+
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+      # Fails inside Gradle if the merged release manifest has a network permission (ADR-002).
+      - run: flutter build apk --release
+
+      - name: Check release APK permissions and backup flags
+        run: bash tool/checks/check_apk_permissions.sh build/app/outputs/flutter-apk/app-release.apk

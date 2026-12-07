@@ -24,6 +24,16 @@ DoD: the user approves these documents, and Q1 (real Takeout structure) is answe
 
 DoD: an empty app builds as a release APK; CI shows the manifest check and socket test passing; no network permissions.
 
+**Status (2026-12-07):**
+- [x] Flutter 3.50.2 project (Android only), Material 3 theme, four-destination shell, Settings with a live privacy status
+- [x] Strict analysis options; 9 unit/widget tests passing
+- [x] Release manifest removes network permissions; Gradle merged-manifest check, verified to fail when the removal is bypassed and to pass when it strips an injected permission
+- [x] `tool/checks/check_apk_permissions.sh`: release APK has no network permissions, `allowBackup=false`, data extraction rules present
+- [x] Backup rules; `docs/DEPENDENCIES.md`; GitHub Actions CI workflow
+- [ ] CI run green on GitHub (after push)
+- [ ] On-device checks: socket test and a visual check of Settings → Privacy on a phone or emulator (no device yet)
+- [ ] `qa` build type: deferred (see ADR-002 note)
+
 ## Phase 1 — Import and data
 - Drift schema v1, DAOs, effective-classification views, migration test scaffolding.
 - SAF open/create document channel; JSON and zip sniffing; streaming parser; preview; import with batches, cancel and resume.
