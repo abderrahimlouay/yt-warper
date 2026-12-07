@@ -1,0 +1,41 @@
+# Open Questions
+
+Only questions that block or materially affect implementation are listed. Each has a recommended default that will be used if the user does not answer.
+
+## Blocking (before Phase 1 parser work)
+
+### Q1 — Confirm the real Takeout watch-history structure
+The record shape is community-observed (TAKEOUT_IMPORT_SPEC §2). Official docs give field names but not optionality, the YouTube `subtitles` shape, or file paths.
+- **Ask:** Can you request (or use an existing) Takeout export of YouTube history in **JSON** and run a local, content-free structure summary? The summary would list field names, value types, URL host/path patterns, and the time format, with no titles, channels, or IDs. The script would be provided for review before you run it, and its output would contain no personal data.
+- **Default if not answered:** implement against the community-observed shape with a maximally tolerant parser, and treat a real-export smoke test as a Phase 1 DoD item.
+- **Trade-off:** without confirmation there is a risk of parser bugs on localized or variant exports.
+
+## Non-blocking (defaults applied)
+
+### Q2 — Git repository location
+The project folder resolves to a git repo rooted at your home directory.
+- **Default:** run `git init` inside `yt-warper` at the start of Phase 0 (with your approval). Nothing is committed until then.
+
+### Q3 — YouTube Music in statistics
+- **Default:** stored, but excluded from default metrics and Wrapped. A toggle includes it.
+- **Trade-off:** music replays would otherwise dominate the top channels and event counts.
+
+### Q4 — Reference test devices
+- **Default:** your own phone (model and RAM please, when convenient) plus one mid-range 6 GB device for AI benchmarks (Phase 3). This does not block the MVP.
+
+### Q5 — UI languages and taxonomy localization
+- **Default:** English UI with externalized strings and RTL-safe layouts. The taxonomy keeps English names with an optional localized-name field. Arabic and French lexicon entries are included in the rules tier for better classification of multilingual titles.
+- **Trade-off:** full Arabic/French UI localization adds work but is cheap later because strings are externalized.
+
+### Q6 — LiteRT-LM minimum API level, ABIs, and license
+Not found on the fetched official pages.
+- **Default:** verify from the GitHub repository and Maven metadata at the start of Phase 3. If it is incompatible with API 24, AI features are gated by API level, and the app's minSdk stays at 24.
+
+### Q7 — Database encryption
+- **Default:** none in the MVP (ADR-012). Reconsider with an app-lock feature.
+
+### Q8 — Minimum Wrapped data threshold and dynamics thresholds
+- **Default:** values in ANALYTICS_SPEC §4 and USER_FLOWS §7 (20 events minimum), versioned and tunable.
+
+### Q9 — Project skills and Flutter plugin installation
+- **Default:** nothing is installed. See CLAUDE_SKILLS_PROPOSAL.md. Installing the official `dart-flutter` Claude Code plugin and creating `.claude/skills/` requires your explicit approval.

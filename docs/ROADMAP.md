@@ -1,0 +1,75 @@
+# Roadmap
+
+Phases are ordered by dependency. Each phase ends with its Definition of Done (DoD). The MVP consists of **Phases 0–2**.
+
+```mermaid
+flowchart LR
+  P0[Phase 0: Foundations] --> P1[Phase 1: Import + Data]
+  P1 --> P2[Phase 2: Analytics, Rules tagging, Wrapped = MVP]
+  P2 --> P3[Phase 3: Local embeddings]
+  P3 --> P4[Phase 4: Local LLM]
+  P2 --> P5[Later: HTML import, encryption, background jobs, widgets]
+```
+
+## Phase −1 — Documentation (current)
+DoD: the user approves these documents, and Q1 (real Takeout structure) is answered or the parser is explicitly scoped to the community-observed shape.
+
+## Phase 0 — Foundations
+- Own git repository for the project (requires approval; see README §3), plus Flutter/Android toolchain setup (DEVELOPMENT_SETUP).
+- Flutter app skeleton, theme, navigation shell, strict lints, CI.
+- No-INTERNET guarantee: manifest removal, the merged-manifest Gradle check, `qa` build type, and the socket test.
+- Backup rules (`allowBackup=false`, `dataExtractionRules`, `fullBackupContent`).
+- `docs/DEPENDENCIES.md` with verified versions and licenses.
+- Root `CLAUDE.md` and project skills (if approved).
+
+DoD: an empty app builds as a release APK; CI shows the manifest check and socket test passing; no network permissions.
+
+## Phase 1 — Import and data
+- Drift schema v1, DAOs, effective-classification views, migration test scaffolding.
+- SAF open/create document channel; JSON and zip sniffing; streaming parser; preview; import with batches, cancel and resume.
+- Dedup keys; import provenance; delete import; reset; export.
+- History screen (list, search, filters, video detail).
+- Synthetic fixture generator plus performance runs at 100k and 500k.
+
+DoD: all TAKEOUT_IMPORT_SPEC tests and TESTING_STRATEGY §2–3, §5 and §9 pass; 100k import is measured against NFR-3; a real-export smoke test (user-run, locally) succeeds.
+
+## Phase 2 — Analytics, rules tagging, Wrapped (MVP)
+- Analytics engine with all ANALYTICS_SPEC metrics; Overview; Interests.
+- Seed taxonomy v1, rules lexicon, channel propagation, correction UI, tag and topic management.
+- Wrapped builder and story viewer; About sheets; share image.
+- Settings: theme, timezone, filters, privacy screen.
+- Accessibility pass and golden tests.
+
+DoD: TESTING_STRATEGY §4 and §6 (rules plus validator), §7 (full airplane-mode checklist) and §8 pass; no "watch time" wording anywhere (a string scan test); every metric has an About text.
+
+**MVP milestone = end of Phase 2.**
+
+## Phase 3 — Local embeddings (Release 2)
+- Kotlin LiteRT-LM bridge (Pigeon), `LocalInferenceEngine`, capability probe.
+- Model import (SAF copy, SHA-256, license acknowledgement, compatibility test).
+- Embedding jobs (resumable, resource-aware), kNN classification, cluster-based topic suggestions, similar-video search.
+- Device benchmarks (LOCAL_AI_EVALUATION §6).
+
+DoD: benchmarks recorded on ≥ 2 physical devices; acceptance thresholds met, or the feature is gated by capability; airplane-mode checklist rerun with a model.
+
+## Phase 4 — Local LLM (Release 3)
+- Generation path in the bridge; prompt v1; constrained candidate list; validator integration; neutral summaries for Wrapped.
+- Device gating by RAM and benchmark.
+
+DoD: malformed-output test suite passes against the real model; p95 latency is within the gate on the allowed devices; summaries are labelled "AI-generated".
+
+## Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Takeout format differs from community-observed shape or changes | Parser breaks | Content-based sniffing; tolerant parser; Q1 verification; versioned parser; diagnostics without content |
+| Dedup key instability across exports | Duplicates | Near-duplicate detection in preview; rekey migration |
+| Large exports cause OOM | Import fails | Streaming parser; tested at 500k |
+| A dependency adds `INTERNET` | Privacy breach | Merged-manifest CI check |
+| On-device models are too slow or large for mid-range phones | AI unusable | Rules tier is complete; embeddings before the LLM; capability gating |
+| Model licenses forbid intended use | Legal | User-sideloaded models; license shown and acknowledged; prefer Apache-2.0 models |
+| Low classification quality from titles alone | Misleading topics | Coverage display, insufficient-evidence flag, channel propagation, corrections |
+| LiteRT-LM API churn | Rework | Thin bridge behind `LocalInferenceEngine`; llama.cpp fallback |
+
+## Deferred (explicitly)
+HTML Takeout parsing; search-history import; SQLCipher; app lock; WorkManager background processing; home-screen widgets; extra UI languages; iOS, desktop and web; any network feature.

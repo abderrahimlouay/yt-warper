@@ -1,0 +1,82 @@
+# Architecture Decision Records
+
+Status values: **Accepted** (fixed user requirement), **Proposed** (awaiting approval of this documentation), **Open** (unresolved).
+
+---
+### ADR-001 — Strictly local, offline application
+- **Context:** The user requires everything to run on the device. Viewing history is highly sensitive.
+- **Options:** (a) local only; (b) local plus optional remote AI; (c) a backend.
+- **Decision:** (a). There is no backend, remote AI, telemetry, cloud sync, or in-app download.
+- **Consequences:** AI quality is bounded by on-device models. There is no automatic history retrieval, and no metadata enrichment.
+- **Status:** Accepted.
+
+### ADR-002 — Release build has no INTERNET permission
+- **Context:** Policies alone cannot guarantee that dependencies never use the network.
+- **Options:** (a) trust code review; (b) a runtime firewall in the app (impossible without VPN-service hacks); (c) omit the permission so the OS blocks sockets.
+- **Decision:** (c), plus `tools:node="remove"`, a merged-manifest CI check, and a socket test.
+- **Consequences:** Features that need the network are impossible by construction. Debug builds keep `INTERNET` for Flutter tooling, so tests that verify the absence of network access use a `qa` build type with the release manifest.
+- **Status:** Proposed.
+
+### ADR-003 — Flutter + Material 3, Android only
+- **Context:** The brief proposes Flutter. The owner targets Android.
+- **Options:** Flutter; native Kotlin/Compose.
+- **Decision:** Flutter (3.50, Dart 3.14, to verify locally). Native Kotlin is limited to a small inference/SAF plugin.
+- **Consequences:** Charts and story UI are productive in Flutter. On-device AI needs a native bridge either way. Compose would have given first-class LiteRT-LM access, but the brief chose Flutter and the bridge surface is small.
+- **Status:** Proposed.
+
+### ADR-004 — Drift over SQLite
+- **Options:** Drift; raw `sqflite`; Isar or Hive; ObjectBox.
+- **Decision:** Drift 2.35.x (MIT), for type-safe SQL, views, stream queries, and first-class migration testing tools. Aggregation-heavy analytics suit SQL.
+- **Consequences:** Code generation (`build_runner`). The native SQLite bundling details must be verified at setup.
+- **Status:** Proposed.
+
+### ADR-005 — Riverpod for state
+- **Options:** Riverpod 3; Bloc; Provider; signals.
+- **Decision:** Riverpod 3.5 (MIT), for its async providers, good testability via overrides, and fit with Drift streams.
+- **Consequences:** The team must follow one style (notifier classes; codegen optional — decide in Phase 0).
+- **Status:** Proposed.
+
+### ADR-006 — Takeout JSON (and zip) as the MVP source; HTML deferred
+- **Context:** Takeout supports HTML or JSON for activity data. JSON is structured. HTML parsing is brittle and localized.
+- **Decision:** Accept `watch-history.json` and Takeout `.zip` archives. `.tgz` is not supported in the MVP: it is an optional Takeout format, while zip is the default and is readable with platform APIs. HTML is detected and the user is guided to re-export as JSON.
+- **Consequences:** Users who already exported HTML must re-export.
+- **Status:** Proposed.
+
+### ADR-007 — Event/video separation and deterministic event keys
+- **Decision:** Separate `watch_events` and `videos`. `event_key = sha256(product|time_ms|video_key|normalized_title)` with `ON CONFLICT DO NOTHING`. Fallback video identity for missing IDs is described in TAKEOUT_IMPORT_SPEC §7.
+- **Consequences:** Imports are idempotent and order-independent. There is an edge case of merged same-millisecond duplicates.
+- **Status:** Proposed.
+
+### ADR-008 — Tiered classification
+- **Decision:** Tier 0 rules (always) → Tier 1 local embeddings (optional) → Tier 2 local LLM (optional, ambiguous items only). User corrections take precedence over all tiers.
+- **Consequences:** The app is useful without AI. Quality improves incrementally.
+- **Status:** Proposed.
+
+### ADR-009 — LiteRT-LM through a first-party Kotlin bridge
+- **Options:** LiteRT-LM via own bridge; `flutter_gemma` (community); llama.cpp; ONNX Runtime; MediaPipe LLM Inference.
+- **Decision:** LiteRT-LM via own bridge (official, stable Kotlin API; embeddings plus generation in one runtime; CPU/GPU/NPU). The MediaPipe LLM Inference API is excluded because it is reported deprecated. llama.cpp is the documented fallback.
+- **Consequences:** Some Kotlin work (Pigeon). The min API level, ABIs and license of LiteRT-LM must be verified (OPEN_QUESTIONS Q6).
+- **Status:** Proposed (implementation in Phase 3).
+
+### ADR-010 — Models are user-imported files only
+- **Decision:** Models are imported through SAF, copied to app-private storage, and SHA-256 verified. Nothing is downloaded, bundled, or updated automatically.
+- **Status:** Accepted (user requirement).
+
+### ADR-011 — No thumbnails or remote metadata; external intents only on user action
+- **Context:** Thumbnails (`i.ytimg.com`) or the Data API would require the network and leak viewing data.
+- **Decision:** No remote assets. Wrapped visuals are generated (typography, shapes, charts). "Open in YouTube" and "Open Takeout" use `ACTION_VIEW` intents after confirmation.
+- **Consequences:** The UI is less image-rich. There is no video duration (this also prevents the watch-time temptation).
+- **Status:** Proposed.
+
+### ADR-012 — No database encryption in the MVP
+- **Decision:** Rely on Android FBE, the sandbox, and backup exclusion. Revisit SQLCipher with an app lock.
+- **Status:** Proposed (see PRIVACY_AND_SECURITY §4; OPEN_QUESTIONS Q7).
+
+### ADR-013 — Four navigation destinations
+- **Decision:** Overview, History, Interests (merging Discover and Insights), Wrapped. Settings goes in the app bar.
+- **Rationale:** Insights without topics would often be empty in no-AI mode. Merging avoids a thin tab.
+- **Status:** Proposed.
+
+### ADR-014 — Ads excluded and YouTube Music separated by default
+- **Decision:** Ad records are stored but excluded from all metrics by default. YouTube Music is excluded from default metrics but can be toggled on (OPEN_QUESTIONS Q3).
+- **Status:** Proposed.
