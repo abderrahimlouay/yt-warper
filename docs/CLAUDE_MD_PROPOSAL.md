@@ -1,6 +1,6 @@
 # Proposed root CLAUDE.md
 
-Status: **proposal only.** It will be copied to `/CLAUDE.md` after user approval. The official Flutter docs note that Claude Code plugins do not load plugin "rules" automatically, so any official Flutter rules we adopt would be pasted into this file ([source](https://docs.flutter.dev/ai/agent-skills), checked 2026-12-07).
+Status: **created as `/CLAUDE.md` on 2026-12-07** (user-approved). The root file is now the source of truth; this document records the original proposal. The official Flutter docs note that Claude Code plugins do not load plugin "rules" automatically, so any official Flutter rules we adopt would be pasted into this file ([source](https://docs.flutter.dev/ai/agent-skills), checked 2026-12-07).
 
 ---
 

@@ -1,6 +1,6 @@
 # Claude Code Skills and Flutter Tooling — Proposal
 
-Checked: 2026-12-07. **Nothing has been installed, enabled, or created under `.claude/`.**
+Checked: 2026-12-07. **Update 2026-12-07:** the three project skills in §3 were created under `.claude/skills/` (user-approved). The Flutter plugin is still **not** installed.
 
 ## 1. Discovery results
 
@@ -22,7 +22,7 @@ Checked: 2026-12-07. **Nothing has been installed, enabled, or created under `.c
 
 ## 3. Proposed project-local skills
 
-These are proposed for `.claude/skills/<name>/SKILL.md` and will be created only after approval. Three small, focused skills are proposed; generic skill collections are not.
+These now exist as `.claude/skills/<name>/SKILL.md`; the files there are the source of truth. Three small, focused skills are proposed; generic skill collections are not.
 
 ### 3.1 `documentation-first`
 ```markdown
@@ -72,6 +72,6 @@ description: Use when working on tagging, taxonomy, embeddings, local LLM infere
 ## 4. Actions requiring your approval
 1. ~~`git init` in the project folder~~ — done 2026-12-07.
 2. Installing the official `dart-flutter` Claude Code plugin (global configuration change).
-3. Creating `/CLAUDE.md` from CLAUDE_MD_PROPOSAL.md.
-4. Creating the three skills above under `.claude/skills/`.
+3. ~~Creating `/CLAUDE.md`~~ — done 2026-12-07.
+4. ~~Creating the three skills~~ — done 2026-12-07.
 5. Installing the Flutter SDK and Android SDK on this machine.
