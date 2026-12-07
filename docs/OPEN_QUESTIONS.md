@@ -37,4 +37,4 @@ Not found on the fetched official pages.
 - **Default:** values in ANALYTICS_SPEC §4 and USER_FLOWS §7 (20 events minimum), versioned and tunable.
 
 ### Q9 — Project skills and Flutter plugin installation
-- **Partly resolved (2026-12-07):** `CLAUDE.md` and the three project skills exist. Installing the official `dart-flutter` Claude Code plugin still requires your explicit approval.
+- **Resolved (2026-12-07):** `CLAUDE.md`, the three project skills, and the official `dart-flutter` plugin are in place. The plugin's MCP server needs the Dart SDK on PATH.

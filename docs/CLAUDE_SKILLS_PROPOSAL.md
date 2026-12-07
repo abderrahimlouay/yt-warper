@@ -1,6 +1,6 @@
 # Claude Code Skills and Flutter Tooling — Proposal
 
-Checked: 2026-12-07. **Update 2026-12-07:** the three project skills in §3 were created under `.claude/skills/` (user-approved). The Flutter plugin is still **not** installed.
+Checked: 2026-12-07. **Update 2026-12-07:** the three project skills in §3 were created under `.claude/skills/` (user-approved). **Update 2026-12-07:** the official `dart-flutter@dart-flutter` plugin (v1.0.7, BSD-3-Clause, user scope) was installed with user approval: 25 Dart/Flutter skills and the `dart-mcp-server` MCP server. The MCP server launches `dart`, so it cannot start until the Flutter/Dart SDK is on PATH. The plugin's `flutter-use-http-package` skill does not apply to this project: `CLAUDE.md` forbids network access.
 
 ## 1. Discovery results
 
@@ -71,7 +71,7 @@ description: Use when working on tagging, taxonomy, embeddings, local LLM infere
 
 ## 4. Actions requiring your approval
 1. ~~`git init` in the project folder~~ — done 2026-12-07.
-2. Installing the official `dart-flutter` Claude Code plugin (global configuration change).
+2. ~~Installing the official `dart-flutter` Claude Code plugin~~ — done 2026-12-07 (user scope).
 3. ~~Creating `/CLAUDE.md`~~ — done 2026-12-07.
 4. ~~Creating the three skills~~ — done 2026-12-07.
 5. Installing the Flutter SDK and Android SDK on this machine.
