@@ -31,7 +31,10 @@ DoD: an empty app builds as a release APK; CI shows the manifest check and socke
 - [x] `tool/checks/check_apk_permissions.sh`: release APK has no network permissions, `allowBackup=false`, data extraction rules present
 - [x] Backup rules; `docs/DEPENDENCIES.md`; GitHub Actions CI workflow
 - [x] CI run green on GitHub (run 47803579052, 2026-12-07)
-- [ ] On-device checks: socket test and a visual check of Settings → Privacy on a phone or emulator (no device yet)
+- [x] On-device checks (Pixel 6a, Android 17 / API 37, 2026-12-07), release APK:
+  - `dumpsys package`: no requested permissions; no `ALLOW_BACKUP` flag
+  - the app process's supplementary groups do **not** include 3003 (`inet`), the group Android requires for socket creation, so the kernel refuses any network socket. This replaces the planned socket test.
+  - Settings → Privacy shows "No internet permission" and "Backup disabled"; all four tabs render in dark theme
 - [ ] `qa` build type: deferred (see ADR-002 note)
 
 ## Phase 1 — Import and data

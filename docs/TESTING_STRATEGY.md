@@ -56,7 +56,7 @@ Generated synthetically by `tool/fixtures/generate.dart` (see TAKEOUT_IMPORT_SPE
 
 Automated:
 1. **Merged-manifest check** (CI, every release build): the merged manifest contains no `INTERNET` or `ACCESS_NETWORK_STATE` permission.
-2. **Socket test** (instrumented, release-like build variant): opening a socket to a public IP fails with a permission error **while Wi-Fi is on**.
+2. **Process-group check** (on device, release APK): the app process's `Groups:` in `/proc/<pid>/status` must not include 3003 (`inet`), and `dumpsys package` must list no network permissions. This replaces the originally planned socket test: it proves the kernel-level block without the app ever attempting a connection. Done on the Pixel 6a on 2026-12-07.
 3. **Dependency scan:** a script lists the permissions in each AAR's manifest and fails on network permissions not explicitly removed.
 4. **Log scan test:** run the import of a fixture with unique marker strings in titles, capture `logcat`, and assert that no marker appears.
 5. **Backup config test:** the manifest has `allowBackup=false`, and the extraction rules exclude all domains in both cloud-backup and device-transfer.

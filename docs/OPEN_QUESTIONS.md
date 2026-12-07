@@ -20,8 +20,8 @@ The project has its own repository (`main` branch, remote `abderrahimlouay/yt-wa
 - **Default:** stored, but excluded from default metrics and Wrapped. A toggle includes it.
 - **Trade-off:** music replays would otherwise dominate the top channels and event counts.
 
-### Q4 — Reference test devices
-- **Default:** your own phone (model and RAM please, when convenient) plus one mid-range 6 GB device for AI benchmarks (Phase 3). This does not block the MVP.
+### Q4 — Reference test devices — **Partly resolved (2026-12-07)**
+- Primary device: **Google Pixel 6a** (Android 17 / API 37, ~6 GB RAM, arm64-v8a, Tensor G1). A low-RAM device for graceful-degradation checks is still useful in Phase 3.
 
 ### Q5 — UI languages and taxonomy localization
 - **Default:** English UI with externalized strings and RTL-safe layouts. The taxonomy keeps English names with an optional localized-name field. Arabic and French lexicon entries are included in the rules tier for better classification of multilingual titles.
