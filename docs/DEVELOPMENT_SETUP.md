@@ -37,7 +37,7 @@ A `qa` build type (release manifest, debuggable) is **deferred**: the Flutter Gr
 Useful commands: `flutter analyze`, `flutter test`, `flutter build apk --release` (add `--split-per-abi` for smaller per-device APKs), and `bash tool/checks/check_apk_permissions.sh`.
 
 ## 4. Distribution
-Sideloaded APK/AAB signed with a local keystore for personal use. If Play Store distribution is ever wanted, the Data safety form would declare "no data collected or shared", which matches the no-INTERNET design. This is out of the current scope.
+Sideloaded APK published on GitHub Releases (ADR-019): an arm64-v8a APK from `flutter build apk --release --split-per-abi`, with a `.sha256` file, after `tool/checks/check_apk_permissions.sh` passes on it. It is signed with the developer machine's Android debug keystore (`~/.android/debug.keystore`), the same key as earlier personal installs; back that file up, because a lost key means existing installs cannot be updated. If Play Store distribution is ever wanted, the Data safety form would declare "no data collected or shared", which matches the no-INTERNET design. This is out of the current scope.
 
 ## 5. Real data handling for developers
 Real Takeout exports never enter the repository, fixtures, logs, screenshots, or issue reports. Use the synthetic generator.

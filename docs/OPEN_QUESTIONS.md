@@ -14,7 +14,7 @@ The record shape is community-observed (TAKEOUT_IMPORT_SPEC §2). Official docs 
 ## Non-blocking (defaults applied)
 
 ### Q2 — Git repository location — **Resolved (2026-12-07)**
-The project has its own repository (`main` branch, remote `abderrahimlouay/yt-warper` on GitHub).
+The project has its own repository (`main` branch, remote `abderrahimlouay/yt-warpper` on GitHub; renamed from `yt-warper` on 2026-12-09, the old URL redirects).
 
 ### Q3 — YouTube Music in statistics
 - **Default:** stored, but excluded from default metrics and Wrapped. A toggle includes it.

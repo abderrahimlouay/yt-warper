@@ -24,9 +24,9 @@ android {
 
     buildTypes {
         release {
-            // Personal sideloaded builds are signed with the debug key for now.
-            // A dedicated release keystore is set up before any distribution
-            // (docs/DEVELOPMENT_SETUP.md §4).
+            // Release APKs (GitHub Releases) are signed with the developer
+            // machine's debug keystore so existing installs keep updating
+            // (ADR-019, docs/DEVELOPMENT_SETUP.md §4).
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -43,7 +43,7 @@ Hard constraints (see [DECISIONS.md](DECISIONS.md) ADR-001, ADR-002):
 ## 3. Repository state at the start of documentation
 
 - `/home/abderrahim/Documents/yt-warper` was **empty** (no files, no prior docs, no code).
-- The directory was initially not its own git repository (git resolved it to a repository rooted at the user's home directory). **Resolved 2026-12-07:** the project now has its own repository, with remote `https://github.com/abderrahimlouay/yt-warper` on branch `main`, containing the README and these docs.
+- The directory was initially not its own git repository (git resolved it to a repository rooted at the user's home directory). **Resolved 2026-12-07:** the project now has its own repository, with remote `https://github.com/abderrahimlouay/yt-warpper` (renamed from `yt-warper` on 2026-12-09) on branch `main`, containing the README and these docs.
 - No `CLAUDE.md` and no `.claude/skills/` existed in the project.
 - Flutter/Android SDKs were not found on this machine (`flutter`, `dart` not on PATH; no `~/Android`). OpenJDK 21 is installed.
 
